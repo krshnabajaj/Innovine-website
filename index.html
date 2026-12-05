@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Innovine Creative Technologies</title>
+<meta name="description" content="Innovine Creative Technologies builds innovative digital solutions for its users, in healthcare (Navigate) and sports (Rallyr).">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html">
+      <img class="brand-mark" src="logo.svg" alt="">
+      <span>Innovine<small>Creative Technologies</small></span>
+    </a>
+    <button class="menu-btn" aria-label="Open menu" onclick="document.querySelector('.tabs').classList.toggle('open')">Menu</button>
+    <ul class="tabs">
+      <li><a href="index.html" aria-current="page">Home</a></li>
+      <li><a href="#apps">Our apps</a></li>
+      <li><a href="navigate.html">Navigate</a></li>
+      <li><a href="rallyr.html">Rallyr</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <span class="eyebrow">Innovine Creative Technologies</span>
+    <h1>We grow ideas into <em>useful</em> web apps.</h1>
+    <p class="lede">Innovine finds innovative solutions for the people who use them. Today that means Navigate, a digital assistant for healthcare institutes, and Rallyr, our app for sports.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="#apps">See our apps</a>
+      <a class="btn btn-ghost" href="#contact">Get in touch</a>
+    </div>
+  </div>
+
+  <section id="apps">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Our apps</h2>
+        <p>Different fields, one aim: make something people are glad to use.</p>
+      </div>
+      <div class="apps">
+        <!-- APP CARD: copy this block to add another app -->
+        <article class="app">
+          <div class="app-top">
+            <div class="app-icon" style="background:#1f5f8b">N</div>
+            <div>
+              <h3>Navigate</h3>
+              <span class="tag">Healthcare &middot; Live</span>
+            </div>
+          </div>
+          <p>A digital assistant for hospitals and clinics. Navigate guides patients through every step of their procedure by SMS or email, so they arrive on time and fully prepared.</p>
+          <a class="link" href="navigate.html">Read about Navigate &rarr;</a>
+        </article>
+
+        <article class="app">
+          <div class="app-top">
+            <div class="app-icon">R</div>
+            <div>
+              <h3>Rallyr</h3>
+              <span class="tag soon">Sports &middot; Launching soon</span>
+            </div>
+          </div>
+          <p>Our sports app. Rallyr runs in the browser on any device, with nothing to install.</p>
+          <a class="link" href="rallyr.html">Read about Rallyr &rarr;</a>
+        </article>
+
+        <article class="app placeholder">
+          <div class="app-top">
+            <div class="app-icon">+</div>
+            <div>
+              <h3>Next app</h3>
+              <span class="tag soon">In the works</span>
+            </div>
+          </div>
+          <p>More products are on the way. Check back soon, or write to us if you want early access.</p>
+          <a class="link" href="#contact">Ask for early access &rarr;</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="band">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>How we work</h2>
+        <p>We work with the people who will use a product, from first sketch to launch, and keep improving it once it ships.</p>
+      </div>
+      <div class="values">
+        <div><span class="num">01</span><h3>Start with the user</h3><p class="muted">We design with the people and practice owners who will use the product, and build around how they already work.</p></div>
+        <div><span class="num">02</span><h3>Built for the web</h3><p class="muted">Fast, responsive apps that work on phones, tablets and desktops alike.</p></div>
+        <div><span class="num">03</span><h3>Keep improving</h3><p class="muted">We don't just hand over technology. We deploy, measure and refine until it delivers results.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="band" style="border-top:1px solid #24342b">
+    <div class="wrap contact">
+      <div>
+        <h2 style="font-size:clamp(1.8rem,3.5vw,2.6rem);margin-bottom:12px">Let's talk</h2>
+        <p class="muted">Questions about our apps, partnerships or press? We'd like to hear from you.</p>
+      </div>
+      <dl>
+        <div><dt>Krshna Bajaj</dt><dd><a href="mailto:krshna@innovinetechnologies.com">krshna@innovinetechnologies.com</a></dd></div>
+        <div><dt>Rohan Maydeo</dt><dd><a href="mailto:rohan@innovinetechnologies.com">rohan@innovinetechnologies.com</a></dd></div>
+        <div><dt>Demos</dt><dd><a href="tel:+919820086527">+91 98200 86527</a></dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; <span id="y">2026</span> Innovine Creative Technologies</span>
+    <span><a href="navigate.html">Navigate</a> &middot; <a href="rallyr.html">Rallyr</a> &middot; <a href="#contact">Contact</a></span>
+  </div>
+</footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear()</script>
+</body>
+</html>

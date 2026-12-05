@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rallyr · Innovine Creative Technologies</title>
+<meta name="description" content="Rallyr, the sports app by Innovine Creative Technologies.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html">
+      <img class="brand-mark" src="logo.svg" alt="">
+      <span>Innovine<small>Creative Technologies</small></span>
+    </a>
+    <button class="menu-btn" aria-label="Open menu" onclick="document.querySelector('.tabs').classList.toggle('open')">Menu</button>
+    <ul class="tabs">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="index.html#apps">Our apps</a></li>
+      <li><a href="navigate.html">Navigate</a></li>
+      <li><a href="rallyr.html" aria-current="page">Rallyr</a></li>
+      <li><a href="index.html#about">About</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+  <div class="wrap product-hero">
+    <div>
+      <span class="eyebrow">Sports &middot; An Innovine app</span>
+      <h1>Rallyr</h1>
+      <p class="lede" style="font-size:1.15rem;color:var(--ink-soft);margin:18px 0 0;max-width:46ch">
+        <!-- EDIT: one-sentence pitch for Rallyr -->
+        Rallyr is Innovine's app for sports, built to run in any browser on any device. It's launching soon at rallyr.innovinetechnologies.com.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://rallyr.innovinetechnologies.com">Open Rallyr</a>
+        <a class="btn btn-ghost" href="index.html#contact">Request a demo</a>
+      </div>
+    </div>
+    <div class="screen" aria-hidden="true">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="body">
+        <span class="chip">rallyr.innovinetechnologies.com</span>
+        <div class="row w80"></div>
+        <div class="row w60"></div>
+        <div class="row"></div>
+        <div class="row w40"></div>
+        <div class="row w80"></div>
+      </div>
+    </div>
+  </div>
+
+  <section style="padding-top:24px">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>What Rallyr does</h2>
+        <p>The highlights. Full details arrive with launch.</p>
+      </div>
+      <!-- EDIT: replace these three with Rallyr's real features -->
+      <div class="features">
+        <div class="feature"><h3>Works everywhere</h3><p>Runs in the browser on phone, tablet and desktop. Nothing to download.</p></div>
+        <div class="feature"><h3>Quick to start</h3><p>Sign up and get going in a minute, with no setup or training.</p></div>
+        <div class="feature"><h3>Built by Innovine</h3><p>Designed, hosted and supported by our own team.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:8px">
+    <div class="wrap">
+      <div class="cta-box">
+        <div>
+          <h2>Ready to try Rallyr?</h2>
+          <p style="color:#cfe0d4;margin-top:6px">Open the app, or write to us for early access.</p>
+        </div>
+        <a class="btn" href="https://rallyr.innovinetechnologies.com">Go to rallyr.innovinetechnologies.com &rarr;</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; <span id="y">2026</span> Innovine Creative Technologies</span>
+    <span><a href="index.html">Home</a> &middot; <a href="index.html#contact">Contact</a></span>
+  </div>
+</footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear()</script>
+</body>
+</html>
