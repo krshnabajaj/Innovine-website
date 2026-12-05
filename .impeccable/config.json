@@ -1,0 +1,23 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-05T11:44:03.813Z",
+        "reason": "user asked to match rallyr.in brand, which uses Inter + Cormorant Garamond"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "rallyr.html"
+        ],
+        "createdAt": "2026-12-05T11:44:03.818Z",
+        "reason": "user asked to match rallyr.in brand; #f6f1f4 blush is rallyr.in's own page background"
+      }
+    ]
+  }
+}
