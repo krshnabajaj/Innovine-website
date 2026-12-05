@@ -4,12 +4,67 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rallyr · Innovine Creative Technologies</title>
-<meta name="description" content="Rallyr, the sports app by Innovine Creative Technologies.">
-<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="description" content="Rallyr is a padel app by Innovine Creative Technologies. Record matches, keep a fair level rating, plan games and run group formats.">
+<meta name="theme-color" content="#3e2440">
+<link rel="icon" href="https://www.rallyr.in/apple-touch-icon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<style>
+.rl{--plum:#3e2440;--plum2:#5e3a5b;--blush:#f6f1f4;--line:#e9dee6;--ink:#2b1d2a;--muted:#76667a;--cream:#fbf6fa;--dot:#c99bbf;background:var(--blush);color:var(--ink)}
+.rl .serif{font-family:"Cormorant Garamond","Playfair Display",Georgia,serif;font-weight:500;letter-spacing:-.01em}
+.rl a.rbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 28px;border-radius:999px;font-weight:600;text-decoration:none;transition:transform .15s ease,background-color .15s ease}
+.rl a.rbtn:active{transform:scale(.97)}
+.rl .rbtn-cream{background:var(--cream);color:var(--plum)}
+.rl .rbtn-cream:hover{background:#fff}
+.rl .rbtn-line{border:1px solid rgba(251,246,250,.35);color:var(--cream)}
+.rl .rbtn-line:hover{background:rgba(251,246,250,.08)}
+.rl .rbtn-plum{background:var(--plum2);color:var(--cream)}
+.rl .rbtn-plum:hover{background:var(--plum)}
+.rl-hero{background:var(--plum);color:var(--cream);padding:88px 0 120px;text-align:center}
+.rl-logo{display:block;width:96px;height:96px;margin:0 auto 22px}
+.rl-hero h1{font-size:clamp(3rem,7vw,4.6rem);line-height:1;margin:0;color:var(--cream)}
+.rl-hero .tagline{font-size:clamp(1.4rem,3vw,1.9rem);font-style:italic;color:#e8d6e3;margin:14px 0 0}
+.rl-hero p.lede{max-width:52ch;margin:22px auto 0;color:#d9c8d5;font-size:1.08rem;line-height:1.6}
+.rl-hero .actions{justify-content:center;margin-top:34px;display:flex;gap:12px;flex-wrap:wrap}
+.rl-hero .meta{margin-top:26px;font-size:.88rem;color:#bba6b6;display:flex;gap:20px;justify-content:center;flex-wrap:wrap}
+.rl-card-wrap{margin-top:-72px}
+.rl-card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 40px -24px rgba(62,36,64,.35);padding:40px;display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+.rl-card h2{font-size:2.2rem;margin:0 0 12px;color:var(--ink)}
+.rl-card p{color:var(--muted);line-height:1.65;margin:0}
+.rl-stat{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rl-stat div{background:var(--blush);border:1px solid var(--line);border-radius:16px;padding:18px}
+.rl-stat strong{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:1.7rem;font-weight:600;color:var(--plum2);line-height:1.1}
+.rl-stat span{font-size:.88rem;color:var(--muted)}
+.rl-sec{padding:88px 0 0}
+.rl-sec .head{max-width:640px;margin-bottom:36px}
+.rl-sec .eyebrow{color:var(--plum2);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+.rl-sec h2{font-size:clamp(2rem,4vw,2.8rem);margin:8px 0 0;color:var(--ink)}
+.rl-sec .head p{color:var(--muted);margin-top:12px;line-height:1.6}
+.rl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.rl-f{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px}
+.rl-f .n{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.1rem;color:var(--plum2);font-weight:600}
+.rl-f h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:1.45rem;margin:6px 0 8px;color:var(--ink)}
+.rl-f p{color:var(--muted);margin:0;line-height:1.6;font-size:.96rem}
+.rl-formats{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.rl-formats span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 18px;color:var(--plum2);font-weight:500}
+.rl-note{margin-top:18px;color:var(--muted);font-size:.92rem}
+.rl-cta{margin:96px 0 0;background:var(--plum);color:var(--cream);border-radius:24px;padding:48px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.rl-cta h2{font-size:2.3rem;margin:0;color:var(--cream)}
+.rl-cta p{color:#d9c8d5;margin:6px 0 0}
+.rl-who{padding:56px 0 88px;color:var(--muted);font-size:.92rem;line-height:1.7}
+.rl-who strong{color:var(--ink)}
+.rl-who a{color:var(--plum2)}
+@media (max-width:820px){
+  .rl-hero{padding:64px 0 104px}
+  .rl-card{grid-template-columns:1fr;padding:28px;gap:28px}
+  .rl-grid{grid-template-columns:1fr}
+  .rl-cta{padding:32px}
+  .rl-sec{padding-top:64px}
+}
+@media (prefers-reduced-motion:reduce){.rl a.rbtn{transition:none}}
+</style>
 </head>
 <body>
 <header>
@@ -30,59 +85,78 @@
   </div>
 </header>
 
-<main>
-  <div class="wrap product-hero">
-    <div>
-      <span class="eyebrow">Sports &middot; An Innovine app</span>
-      <h1>Rallyr</h1>
-      <p class="lede" style="font-size:1.15rem;color:var(--ink-soft);margin:18px 0 0;max-width:46ch">
-        <!-- EDIT: one-sentence pitch for Rallyr -->
-        Rallyr is Innovine's app for sports, built to run in any browser on any device. It's launching soon at rallyr.innovinetechnologies.com.
-      </p>
+<main class="rl">
+  <section class="rl-hero">
+    <div class="wrap">
+      <img class="rl-logo" src="https://www.rallyr.in/assets/assets/logo-mark.8f115683dd27d08e2ba38de0d5963dcf.png" onerror="this.onerror=null;this.src='https://www.rallyr.in/apple-touch-icon.png';this.style.borderRadius='22px'" alt="Rallyr logo" width="96" height="96">
+      <h1 class="serif">Rallyr</h1>
+      <p class="tagline serif">Every rally, on record.</p>
+      <p class="lede">A web app for padel players. Record the matches you play, and Rallyr keeps a fair level rating for everyone, from first-timers to experienced club players.</p>
       <div class="actions">
-        <a class="btn btn-primary" href="https://rallyr.innovinetechnologies.com">Open Rallyr</a>
-        <a class="btn btn-ghost" href="index.html#contact">Request a demo</a>
+        <a class="rbtn rbtn-cream" href="https://www.rallyr.in/">Open the app</a>
+        <a class="rbtn rbtn-line" href="https://www.rallyr.in/about">Learn more</a>
       </div>
+      <div class="meta"><span>Runs in your browser</span><span>Sign in with WhatsApp</span><span>No password needed</span></div>
     </div>
-    <div class="screen" aria-hidden="true">
-      <div class="bar"><i></i><i></i><i></i></div>
-      <div class="body">
-        <span class="chip">rallyr.innovinetechnologies.com</span>
-        <div class="row w80"></div>
-        <div class="row w60"></div>
-        <div class="row"></div>
-        <div class="row w40"></div>
-        <div class="row w80"></div>
+  </section>
+
+  <div class="wrap rl-card-wrap">
+    <div class="rl-card">
+      <div>
+        <h2 class="serif">Ratings you can trust</h2>
+        <p>Each player confirms the scores of the matches they played in, so the ratings stay honest. Over time you see your level, your form and your full match history in one place.</p>
+      </div>
+      <div class="rl-stat">
+        <div><strong>Level</strong><span>A fair rating for every player</span></div>
+        <div><strong>Form</strong><span>How you're playing lately</span></div>
+        <div><strong>History</strong><span>Every match and set, on record</span></div>
+        <div><strong>Partners</strong><span>See which pairings work</span></div>
       </div>
     </div>
   </div>
 
-  <section style="padding-top:24px">
+  <section class="rl-sec">
     <div class="wrap">
-      <div class="section-head">
-        <h2>What Rallyr does</h2>
-        <p>The highlights. Full details arrive with launch.</p>
+      <div class="head">
+        <span class="eyebrow">What you can do</span>
+        <h2 class="serif">Everything around the game</h2>
       </div>
-      <!-- EDIT: replace these three with Rallyr's real features -->
-      <div class="features">
-        <div class="feature"><h3>Works everywhere</h3><p>Runs in the browser on phone, tablet and desktop. Nothing to download.</p></div>
-        <div class="feature"><h3>Quick to start</h3><p>Sign up and get going in a minute, with no setup or training.</p></div>
-        <div class="feature"><h3>Built by Innovine</h3><p>Designed, hosted and supported by our own team.</p></div>
+      <div class="rl-grid">
+        <div class="rl-f"><span class="n">01</span><h3>Record matches</h3><p>Log matches and sets, and see your level, form and history over time.</p></div>
+        <div class="rl-f"><span class="n">02</span><h3>Compare players</h3><p>See how you stack up against other players and how partnerships perform together.</p></div>
+        <div class="rl-f"><span class="n">03</span><h3>Plan games</h3><p>Invite players, accept join requests and add games straight to your calendar.</p></div>
+        <div class="rl-f"><span class="n">04</span><h3>Run group formats</h3><p>Host social sessions and mini-tournaments across up to three courts.</p></div>
+        <div class="rl-f"><span class="n">05</span><h3>Find courts</h3><p>Browse padel courts in Mumbai and open Hudle or District to book them.</p></div>
+        <div class="rl-f"><span class="n">06</span><h3>Simple sign-in</h3><p>Log in with a 6-digit code sent to your WhatsApp. No password to remember.</p></div>
       </div>
     </div>
   </section>
 
-  <section style="padding-top:8px">
+  <section class="rl-sec">
     <div class="wrap">
-      <div class="cta-box">
-        <div>
-          <h2>Ready to try Rallyr?</h2>
-          <p style="color:#cfe0d4;margin-top:6px">Open the app, or write to us for early access.</p>
-        </div>
-        <a class="btn" href="https://rallyr.innovinetechnologies.com">Go to rallyr.innovinetechnologies.com &rarr;</a>
+      <div class="head">
+        <span class="eyebrow">Group formats</span>
+        <h2 class="serif">Ready for club nights</h2>
+        <p>Pick a format and Rallyr handles the rotations and the scoring.</p>
       </div>
+      <div class="rl-formats"><span>Americano</span><span>Mexicano</span><span>Beat the Box</span><span>Playoffs</span></div>
+      <p class="rl-note">Court bookings and payments happen in Hudle or District. Rallyr does not take payments for courts.</p>
     </div>
   </section>
+
+  <div class="wrap">
+    <div class="rl-cta">
+      <div>
+        <h2 class="serif">Get on the board</h2>
+        <p>Open Rallyr on your phone and record your next match.</p>
+      </div>
+      <a class="rbtn rbtn-cream" href="https://www.rallyr.in/">Go to rallyr.in &rarr;</a>
+    </div>
+  </div>
+
+  <div class="wrap rl-who">
+    <strong>Rallyr is made by Innovine Creative Technologies LLP</strong>, Mumbai. Questions or feedback? Write to <a href="mailto:support@innovinetechnologies.com">support@innovinetechnologies.com</a> or visit the <a href="https://www.rallyr.in/contact">Rallyr contact page</a>.
+  </div>
 </main>
 
 <footer>
