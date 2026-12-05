@@ -14,9 +14,10 @@
 .ab-hero{padding-top:96px;padding-bottom:64px}
 .ab-hero h1{font-size:clamp(2.3rem,5vw,3.8rem);max-width:20ch;margin-bottom:28px}
 .ab-hero h1 em{font-style:italic;color:var(--vine)}
-.ab-intro{display:grid;grid-template-columns:1fr 1fr;gap:20px 48px;max-width:980px}
+.ab-intro{max-width:68ch}
+.ab-intro p{margin-bottom:16px}
 .ab-intro p{color:var(--ink-soft);font-size:1.06rem}
-.ab-intro p.lead{grid-column:1/-1;font-size:1.25rem;color:var(--ink);max-width:60ch}
+.ab-intro p.lead{font-size:1.25rem;color:var(--ink);margin-bottom:20px}
 .ab-sec h2{font-size:clamp(1.8rem,3.5vw,2.6rem);margin-bottom:32px}
 .ab-products{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .ab-prod{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:32px;display:flex;flex-direction:column;gap:14px}
@@ -28,8 +29,8 @@
 .ab-prod p.close{color:var(--ink);font-weight:500}
 .ab-prod a.link{margin-top:auto;font-weight:600;color:var(--vine);text-decoration:none}
 .ab-prod a.link:hover{text-decoration:underline}
-.ab-next{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:start}
-.ab-next h3{font-size:clamp(1.5rem,3vw,2rem);color:#fff;margin-bottom:12px}
+.ab-next{max-width:68ch}
+.ab-next h3{font-size:clamp(1.5rem,3vw,2rem);color:#fff;margin-bottom:20px}
 .ab-next .copy p{color:#b8c4bc;margin-bottom:16px}
 .ab-next .copy p:last-child{margin-bottom:0;color:#eef2ec}
 .ab-phil{max-width:760px}
@@ -38,8 +39,7 @@
 .ab-phil .sign{color:var(--ink);font-weight:600}
 @media (max-width:820px){
   .ab-hero{padding-top:64px;padding-bottom:40px}
-  .ab-intro,.ab-products,.ab-next{grid-template-columns:1fr}
-  .ab-next{gap:24px}
+  .ab-products{grid-template-columns:1fr}
   .ab-prod{padding:24px}
 }
 </style>
