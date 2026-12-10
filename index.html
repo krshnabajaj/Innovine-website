@@ -10,6 +10,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="film.css">
+<script>document.documentElement.classList.add('motion');setTimeout(function(){if(!window.__innovineMotion)document.documentElement.classList.remove('motion')},2500)</script>
 </head>
 <body>
 <header>
@@ -32,12 +35,37 @@
 
 <main>
   <div class="wrap hero">
-    <h1 style="max-width:20ch">Technology that makes life simpler. <em>Innovation that makes a difference.</em></h1>
-    <p class="lede">We build smart, intuitive and practical digital solutions that make complex processes simpler, information more accessible and everyday interactions more meaningful. From healthcare to sports and beyond.</p>
-    <div class="actions">
-      <a class="btn btn-primary" href="#apps">See our apps</a>
-      <a class="btn btn-ghost" href="#contact">Get in touch</a>
+    <div class="hero-copy">
+      <h1>Technology that makes life simpler. <em>Innovation that makes a difference.</em></h1>
+      <p class="lede">We build smart, intuitive and practical digital solutions that make complex processes simpler, information more accessible and everyday interactions more meaningful. From healthcare to sports and beyond.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#apps">See our apps</a>
+        <a class="btn btn-ghost" href="#contact">Get in touch</a>
+      </div>
     </div>
+    <figure class="film" aria-label="Animation: a tangled line straightens into one simple path, healthcare, sport and data connect along it, and a pulse carries it forward.">
+      <svg viewBox="0 0 600 400" role="img" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="glow"><stop offset="0" stop-color="#e8a33d" stop-opacity=".55"/><stop offset="1" stop-color="#e8a33d" stop-opacity="0"/></radialGradient>
+        </defs>
+        <path class="f-line" d=""/>
+        <path class="f-trail" d="" pathLength="1"/>
+        <g class="f-leaves"></g>
+        <g class="f-nodes"></g>
+        <circle class="f-halo" r="26" fill="url(#glow)"/>
+        <circle class="f-pulse" r="7"/>
+        <circle class="f-bud" r="9"/>
+      </svg>
+      <figcaption>
+        <ol class="f-caps" aria-hidden="true">
+          <li><b>01</b> Simplify the complex</li>
+          <li><b>02</b> Connect the disconnected</li>
+          <li><b>03</b> Move life forward</li>
+        </ol>
+        <div class="f-bar"><div class="f-seg"><i></i></div><div class="f-seg"><i></i></div><div class="f-seg"><i></i></div></div>
+      </figcaption>
+      <button class="f-toggle" type="button" aria-label="Pause animation"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="i-play" d="M4 2.5l9 5.5-9 5.5z"/></svg></button>
+    </figure>
   </div>
 
   <section id="apps">
@@ -124,5 +152,7 @@
   </div>
 </footer>
 <script>document.getElementById('y').textContent=new Date().getFullYear()</script>
+<script src="motion.js"></script>
+<script src="film.js"></script>
 </body>
 </html>
