@@ -175,6 +175,8 @@
 }
 @media (prefers-reduced-motion:reduce){.nv-btn{transition:none}}
 </style>
+<link rel="stylesheet" href="motion.css">
+<script>document.documentElement.classList.add('motion');setTimeout(function(){if(!window.__innovineMotion)document.documentElement.classList.remove('motion')},2500)</script>
 </head>
 <body>
 <header>
@@ -457,5 +459,6 @@
   if(!live) f.addEventListener('submit',e=>{e.preventDefault();document.getElementById('fnote').textContent='Preview only: the form sends once the site is live.'});
 }
 </script>
+<script src="motion.js"></script>
 </body>
 </html>

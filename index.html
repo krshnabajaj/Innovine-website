@@ -10,6 +10,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
+<script>document.documentElement.classList.add('motion');setTimeout(function(){if(!window.__innovineMotion)document.documentElement.classList.remove('motion')},2500)</script>
 </head>
 <body>
 <header>
@@ -32,6 +34,15 @@
 
 <main>
   <div class="wrap hero">
+  <svg class="vine" viewBox="0 0 300 460" aria-hidden="true" focusable="false">
+    <path class="stem" pathLength="1" d="M60 450C60 360 20 300 110 250S250 170 190 100S150 30 250 14"/>
+    <g transform="translate(51 342) rotate(-145) scale(0.87)"><path class="leaf" data-at="0.38" d="M0 0c8-9 26-10 36-2-8 10-26 11-36 2z"/></g>
+    <g transform="translate(103 254) rotate(24) scale(0.94)"><path class="leaf" data-at="0.45" d="M0 0c8-9 26-10 36-2-8 10-26 11-36 2z"/></g>
+    <g transform="translate(186 203) rotate(-94) scale(1.01)"><path class="leaf" data-at="0.48" d="M0 0c8-9 26-10 36-2-8 10-26 11-36 2z"/></g>
+    <g transform="translate(205 120) rotate(-67) scale(1.07)"><path class="leaf" data-at="0.52" d="M0 0c8-9 26-10 36-2-8 10-26 11-36 2z"/></g>
+    <g transform="translate(158 39) rotate(-111) scale(1.14)"><path class="leaf" data-at="0.6" d="M0 0c8-9 26-10 36-2-8 10-26 11-36 2z"/></g>
+    <circle class="bud" data-at="1" cx="250" cy="14" r="8"/>
+  </svg>
     <h1 style="max-width:20ch">Technology that makes life simpler. <em>Innovation that makes a difference.</em></h1>
     <p class="lede">We build smart, intuitive and practical digital solutions that make complex processes simpler, information more accessible and everyday interactions more meaningful. From healthcare to sports and beyond.</p>
     <div class="actions">
@@ -124,5 +135,6 @@
   </div>
 </footer>
 <script>document.getElementById('y').textContent=new Date().getFullYear()</script>
+<script src="motion.js"></script>
 </body>
 </html>
