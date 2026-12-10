@@ -19,8 +19,8 @@ body > header{view-transition-name:site-header}
 
 /* Until motion.js has tagged the hero, keep it out of sight so nothing flashes.
    The head script removes .motion if motion.js never arrives. */
-.motion :is(.hero, .ab-hero, .nv-hero .wrap > div:first-child, .rl-hero .wrap) > :not([data-enter]),
-.motion .hero-phones .phone:not([data-enter]){opacity:0}
+.motion :is(.hero-copy, .ab-hero, .nv-hero .wrap > div:first-child, .rl-hero .wrap) > :not([data-enter]),
+.motion :is(.hero-phones .phone, .film):not([data-enter]){opacity:0}
 
 /* ---- Hero entrance (once per page view) -------------------------------- */
 @keyframes enter{
@@ -30,21 +30,10 @@ body > header{view-transition-name:site-header}
 [data-enter="split"]{animation:none}
 .w{display:inline-block;--y:.45em;--b:6px;animation:enter .9s var(--ease-out) var(--d,0ms) both}
 .hero-phones .phone[data-enter]{--y:48px;animation-duration:1.1s}
+.film[data-enter]{--y:32px;animation-duration:1.1s}
 .rl-logo[data-enter]{animation-name:enter-pop}
 @keyframes enter-pop{from{opacity:0;scale:.92}}
 
-/* Home: the vine from the logo, drawn once beside the headline */
-.hero{position:relative}
-.hero > :not(.vine){position:relative;z-index:1}
-.vine{position:absolute;right:-12px;top:28px;width:300px;height:auto;pointer-events:none;display:none}
-.vine .stem{fill:none;stroke:var(--vine);stroke-width:3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0}
-.vine .leaf{fill:var(--leaf);stroke:var(--vine);stroke-width:1.5;transform-box:fill-box;transform-origin:0 50%}
-.vine .bud{fill:var(--accent)}
-.vine[data-enter]{animation:none}
-.vine[data-enter] .stem{animation:draw 1.8s var(--ease-in-out) .15s both}
-.vine[data-enter] .leaf,.vine[data-enter] .bud{animation:enter-pop .7s var(--ease-out) var(--d) both}
-@keyframes draw{from{stroke-dashoffset:1}}
-@media (min-width:1080px){.vine{display:block}}
 
 /* ---- Scroll reveal (once per element) ---------------------------------- */
 [data-reveal]{
@@ -105,8 +94,7 @@ body > header.scrolled{box-shadow:0 8px 24px -18px rgba(15,26,20,.35);background
 /* ---- Reduced motion: fewer, gentler. Opacity only, no travel, no delays - */
 @media (prefers-reduced-motion:reduce){
   @view-transition{navigation:none}
-  [data-enter],.w,.vine[data-enter] .leaf,.vine[data-enter] .bud{animation-name:fade;animation-duration:.4s;--d:0ms!important}
-  .vine[data-enter] .stem{animation:none}
+  [data-enter],.w{animation-name:fade;animation-duration:.4s;--d:0ms!important}
   @keyframes fade{from{opacity:0}}
   [data-reveal]{translate:none;transition-duration:.4s,0s,0s,0s;transition-delay:0s}
   .steps::before,.steps .dot,.steps .step > div:last-child,.meter i{transition:opacity .4s;transform:none;scale:none;translate:none}

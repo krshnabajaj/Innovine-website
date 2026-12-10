@@ -27,11 +27,10 @@
     return words;
   }
 
-  var heroCol = doc.querySelector('.hero, .ab-hero, .nv-hero .wrap > div:first-child, .rl-hero .wrap');
+  var heroCol = doc.querySelector('.hero-copy, .ab-hero, .nv-hero .wrap > div:first-child, .rl-hero .wrap');
   if (heroCol) {
     var t = 0;
     Array.prototype.slice.call(heroCol.children).forEach(function (el) {
-      if (el.classList.contains('vine')) return;
       if (/^H1$/.test(el.tagName) && !el.closest('.rl-hero')) {
         el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').trim());
         el.setAttribute('data-enter', 'split');
@@ -46,12 +45,7 @@
     });
   }
   $('.hero-phones .phone').forEach(function (p, i) { p.setAttribute('data-enter', ''); p.style.setProperty('--d', (260 + i * 140) + 'ms'); });
-  var vine = doc.querySelector('.vine');
-  if (vine) {
-    vine.setAttribute('data-enter', '');
-    // Leaves open as the stem draws past them (each carries its position on the path, 0..1).
-    $('.leaf, .bud', vine).forEach(function (l) { l.style.setProperty('--d', Math.round(150 + 1800 * parseFloat(l.getAttribute('data-at') || 1)) + 'ms'); });
-  }
+  $('.film').forEach(function (f) { f.setAttribute('data-enter', ''); f.style.setProperty('--d', '240ms'); });
 
   /* ---- 2. Arrows that nudge on hover ----------------------------------- */
   $('a').forEach(function (a) {
