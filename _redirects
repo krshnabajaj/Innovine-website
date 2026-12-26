@@ -1,3 +1,7 @@
 # navigate.innovinetechnologies.com shows the Navigate page
 https://navigate.innovinetechnologies.com/  /navigate.html  200!
 http://navigate.innovinetechnologies.com/   /navigate.html  200!
+
+# Mumbai Live 2027 WhatsApp team dashboard (served from Railway)
+/mumbailive2027     https://dashboard-production-90bbf9aa.up.railway.app/mumbailive2027/        200!
+/mumbailive2027/*   https://dashboard-production-90bbf9aa.up.railway.app/mumbailive2027/:splat  200!
