@@ -30,8 +30,8 @@ const tall = [ // portrait phones: boat in the lower half, words above
   { p: 0.43, pos: [-1, 2.8, 14], look: [3.6, 1.2, 0], fov: 52, sx: 0, sy: .10 },
   { p: 0.50, pos: [-6, 3.2, 2.2], look: [4, 1.4, 0], fov: 54, sx: 0, sy: .06, on: .8 },
   { p: 0.56, pos: [-.2, 2.05, .05], look: [6, 1.4, 0], fov: 72, sx: 0, sy: .05, on: 1 },
-  { p: 0.61, pos: [1.2, 1.95, 0], look: [7, 1.2, -.1], fov: 80, sx: 0, sy: .08, on: 1 },
-  { p: 0.68, pos: [1.4, 1.93, 0], look: [7, 1.2, -.1], fov: 78, sx: 0, sy: .08, on: 1 },
+  { p: 0.61, pos: [1.2, 1.95, 0], look: [7, 1.2, -.1], fov: 80, sx: -.11, sy: .08, on: 1 },
+  { p: 0.68, pos: [1.4, 1.93, 0], look: [7, 1.2, -.1], fov: 78, sx: -.11, sy: .08, on: 1 },
   { p: 0.75, pos: [-1.6, 2.12, 0], look: [9, 1.6, 0], fov: 68, sx: 0, sy: .05, on: 1 },
   { p: 0.82, pos: [-13, 5.5, 5], look: [9, 1.4, -1], fov: 54, sx: 0, sy: .12 },
   { p: 0.90, pos: [-22, 9, 13], look: [12, 1.5, -6], fov: 52, sx: 0, sy: .12 },
@@ -46,6 +46,20 @@ const paths = { wide: track(wide), tall: track(tall) };
 const speedAt = p => 12.5 * (1 - ss(.76, .97, p) * .985);           // m/s, easing down for the jetty
 const shoreAt = p => p < .5 ? 3200 : 158 + 2500 * (1 - ss(.46, .955, p)) ** 1.7; // distance to Mandwa ahead
 
+// ---------- the captain: mesh data from captain.js, head on its own pivot so it can look around ----------
+async function makeCaptain() {
+  const gz = Uint8Array.from(atob((await import('./captain.js')).default), c => c.charCodeAt(0)), d = await new Response(new Response(gz).body.pipeThrough(new DecompressionStream('gzip'))).json();
+  const buf = (s, T) => new T(Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer), look = { cloth: { roughness: .82 }, skin: { roughness: .52 }, hair: { roughness: .7 }, gloss: { roughness: .12 }, gold: { roughness: .32, metalness: .85 } };
+  const g = new THREE.Group(), head = new THREE.Group(); head.position.fromArray(d.piv); g.add(head); g.userData.head = head;
+  for (const [k, [pos, nor, col, idx]] of Object.entries(d.m)) {
+    const q = buf(pos, Int16Array), c = buf(col, Uint8Array), P = new Float32Array(q.length), C = new Float32Array(c.length), on = k.startsWith('head'), o = d.o;
+    for (let i = 0; i < q.length; i++) { P[i] = q[i] * d.s + o[i % 3] - (on ? d.piv[i % 3] : 0); C[i] = (c[i] / 255) ** 2; }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(buf(nor, Int8Array), 3, true)); geo.setAttribute('color', new THREE.BufferAttribute(C, 3)); geo.setIndex(new THREE.BufferAttribute(buf(idx, Uint16Array), 1));
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, ...look[k.split('_')[1]] })); m.castShadow = m.receiveShadow = true; (on ? head : g).add(m);
+  }
+  return g;
+}
+
 export async function start({ canvas, onProgress, tier = 2, warm = 90 }) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   if (!r.extensions.get('EXT_color_buffer_float')) throw new Error('float targets unavailable');
@@ -53,14 +67,14 @@ export async function start({ canvas, onProgress, tier = 2, warm = 90 }) {
   const sun = V(-.30, .335, .86).normalize(), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, .06, 16000);
   const L = new GLTFLoader(), tl = new THREE.TextureLoader(), base = new URL('.', import.meta.url).href;
   onProgress(.08);
-  const [gltf, logo, reg] = await Promise.all([import('./boat.js').then(async m => { const gz = Uint8Array.from(atob(m.default), c => c.charCodeAt(0)); return L.parseAsync(await new Response(new Response(gz).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), base); }), tl.loadAsync('/maybella/logo.png'), tl.loadAsync('/maybella/reg.png')]);
+  const [gltf, logo, reg, captain] = await Promise.all([import('./boat.js').then(async m => { const gz = Uint8Array.from(atob(m.default), c => c.charCodeAt(0)); return L.parseAsync(await new Response(new Response(gz).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), base); }), tl.loadAsync('/maybella/logo.png'), tl.loadAsync('/maybella/reg.png'), makeCaptain()]);
   onProgress(.6); await new Promise(q => setTimeout(q));
   const sky = makeSky(r, sun); const pm = new THREE.PMREMGenerator(r); const env = pm.fromEquirectangular(sky).texture; scene.environment = env; scene.environmentIntensity = 1.0;
   const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { sky: { value: sky } }, vertexShader: 'varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); gl_Position=p.xyww; }', fragmentShader: 'varying vec3 d; uniform sampler2D sky; void main(){ vec3 n=normalize(d); n.y=max(n.y,.004); n=normalize(n); gl_FragColor=vec4(textureLod(sky,vec2(atan(n.z,n.x)/6.2831853+.5,asin(n.y)/3.14159265+.5),0.).rgb,1.); }' }));
   dome.frustumCulled = false; dome.renderOrder = -10; scene.add(dome);
 
   // ---------- boat ----------
-  const rig = new THREE.Group(), boat = new THREE.Group(); rig.add(boat); scene.add(rig); boat.add(gltf.scene);
+  const rig = new THREE.Group(), boat = new THREE.Group(); rig.add(boat); scene.add(rig); boat.add(gltf.scene, captain);
   for (const t of [logo, reg]) { t.colorSpace = THREE.NoColorSpace; t.anisotropy = 16; t.flipY = false; t.needsUpdate = true; t.generateMipmaps = true; }
   const fabric = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), d = x.createImageData(64, 64); for (let i = 0; i < 4096; i++) { const a = i % 64, b = i >> 6, h = ((a >> 1) + (b >> 1)) % 2 ? 150 + 50 * Math.sin(a * 3.1) : 95 + 40 * Math.sin(b * 3.1); d.data.set([h, h, h, 255], i * 4); } x.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
   gltf.scene.traverse(o => {
@@ -101,6 +115,7 @@ export async function start({ canvas, onProgress, tier = 2, warm = 90 }) {
     const k = clamp(spd / 12.5), ox = sea.u.off.value.x, h = (x, z) => sea.height(x + ox, z); // the hull averages the sea under it
     const hs = [h(-.5, 0), h(2.5, 1.1), h(2.5, -1.1), h(5.5, 0), h(8, 0)], y = (hs[0] + hs[1] + hs[2] + hs[3]) / 4, pi = Math.atan2(hs[3] * .6 + hs[4] * .4 - hs[0], 7.4), ro = Math.atan2(hs[1] - hs[2], 2.2);
     pose.y = y * .75 + .10 * k; pose.p = pi * .62 + .058 * k * k + .006 * Math.sin(T * 1.7) * k; pose.r = ro * .55 + .010 * Math.sin(T * .9);
+    { const e = captain.userData.head.rotation; e.y = .16 * Math.sin(T * .31) + .10 * Math.sin(T * .73 + 1); e.x = -pose.r * .7; e.z = -pose.p * .6 + .02 * Math.sin(T * .9); } // eyes on the water
     boat.position.set(0, 0, 0); rig.position.set(2.2, pose.y, 0); rig.rotation.set(pose.r, 0, pose.p, 'ZXY'); boat.position.x = -2.2; light.position.copy(sun).multiplyScalar(30).add(V(2, 0, 0)); light.target.position.set(2, 0, 0); rig.updateMatrixWorld(true); M.copy(boat.matrixWorld); sea.u.inv.value.copy(M).invert();
     const c = paths[portrait ? 'tall' : 'wide'](p), on = c[9]; tmp.set(c[0], c[1], c[2]); look.set(c[3], c[4], c[5]);
     if (on > 0) { a.copy(tmp).applyMatrix4(M); tmp.lerp(a, on); a.copy(look).applyMatrix4(M); look.lerp(a, on); }
