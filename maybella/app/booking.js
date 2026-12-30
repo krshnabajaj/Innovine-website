@@ -2,7 +2,7 @@
 export const PORTS = { MUM: 'Mumbai', MAN: 'Mandwa' };
 export const other = p => (p === 'MUM' ? 'MAN' : 'MUM');
 export const DEFAULTS = {
-  maxGuests: 12,          // adults + children
+  maxGuests: 10,          // adults + children
   crossing: 30,           // minutes
   sameDirectionGap: 90,   // minutes between two departures from the same port
   // The rest can be changed on the crew page.
@@ -11,7 +11,7 @@ export const DEFAULTS = {
   notice: 60,             // online booking closes this many minutes before departure
   horizon: 90,            // days ahead that can be booked
   maxPets: 4, maxLuggage: 20,
-  fare: { MUM: 0, MAN: 0 }, weekendFare: { MUM: 0, MAN: 0 }, // paise for the whole boat; 0 = not set
+  fare: { MUM: 1200000, MAN: 1200000 }, weekendFare: { MUM: 0, MAN: 0 }, // paise for the whole boat; a weekend fare of 0 means the normal fare
   accepting: false,
   phone: '', email: '', meet: { MUM: '', MAN: '' }, cancelText: '',
 };

@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import crypto from 'node:crypto';
 import { start } from './server.mjs';
-import { addDays, indiaNow, isWeekend, slots, DEFAULTS } from '../maybella/app/booking.js';
+import { addDays, indiaNow, isWeekend, slots, guestsError, DEFAULTS } from '../maybella/app/booking.js';
 
 const dbUrl = process.env.TEST_DATABASE_URL; if (!dbUrl) throw new Error('Set TEST_DATABASE_URL to an empty Postgres database. It is wiped.');
 const s = await start({ dbUrl }), { rz, mails, db, pay } = s; test.after(() => s.close());
@@ -34,7 +34,7 @@ test("the timetable rule holds on the server", async () => {
 });
 test('ten people racing for one slot: one gets it', async () => { await wipe(); const r = await Promise.all(Array.from({ length: 10 }, () => call('book', trip()))); assert.equal(r.filter(x => x.s === 201).length, 1); assert.equal(r.filter(x => x.s === 409).length, 9); });
 test('bad requests are refused', async () => {
-  await wipe(); for (const x of [{ adults: 0 }, { adults: 10, children: 3 }, { adults: 1.5 }, { children: -1 }, { pets: 3 }, { luggage: 11 }, { from: 'XX' }, { from: 'constructor' }, { date: '2020-01-01' }, { date: addDays(indiaNow().date, 91) }, { date: '2027-02-30' }, { time: 610 }, { time: 1140 }, { time: '600' }, { tel: '123' }, { email: 'a@b' }, { email: 'a@b.com, c@d.com' }]) assert.equal((await call('book', trip(x))).s, 400, JSON.stringify(x));
+  await wipe(); for (const x of [{ adults: 0 }, { adults: 11 }, { adults: 8, children: 3 }, { adults: 1.5 }, { children: -1 }, { pets: 3 }, { luggage: 11 }, { from: 'XX' }, { from: 'constructor' }, { date: '2020-01-01' }, { date: addDays(indiaNow().date, 91) }, { date: '2027-02-30' }, { time: 610 }, { time: 1140 }, { time: '600' }, { tel: '123' }, { email: 'a@b' }, { email: 'a@b.com, c@d.com' }]) assert.equal((await call('book', trip(x))).s, 400, JSON.stringify(x));
   assert.equal((await call('book', trip({ amount: 100 }))).d.code, 'fare'); assert.equal((await call('book', trip({ date: SAT }))).d.code, 'fare'); assert.equal((await call('book', trip({ date: SAT, amount: 1500000 }))).s, 201); assert.equal((await call('book', trip({ date: SAT, from: 'MAN', time: 900, amount: 900000 }))).s, 201);
   assert.equal((await call('webhook', '{}', { 'x-razorpay-signature': 'no' })).s, 400);
 });
@@ -54,3 +54,4 @@ test('crew can add, close hours, board and cancel with a part refund', async () 
   assert.equal((await fetch(s.base + '/api/maybella/qr.png?t=' + h.d.token)).status, 404); const day = await call('crew/day?date=' + D); assert.equal(day.d.bookings.length, 2); await call('crew/unblock', { id: day.d.blocks[0].id }); assert.equal((await call('crew/day?date=' + D)).d.blocks.length, 0);
 });
 test('notice and departed times', () => { const l = slots([], 'MUM', { now: 600, rules: { ...DEFAULTS, notice: 60 } }); assert.equal(l.find(x => x.time === 600).reason, 'Departed'); assert.equal(l.find(x => x.time === 630).reason, 'Too soon to book'); assert.equal(l.find(x => x.time === 660).reason, null); });
+test('the fare is 12,000 rupees each way for up to 10 guests', () => { assert.deepEqual(DEFAULTS.fare, { MUM: 1200000, MAN: 1200000 }); assert.equal(guestsError(8, 2), null); assert.ok(guestsError(8, 3)); });
