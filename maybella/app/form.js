@@ -16,7 +16,7 @@ function slots(box, key, all) {
   if (!all.includes(S[key])) S[key] = null;
   $(box).replaceChildren(...all.map(t => { const l = el('label', 'slot'), i = el('input'); i.type = 'radio'; i.name = key; i.id = (key === 'back' ? 'b' : 't') + t; i.value = t; i.checked = t === S[key]; i.addEventListener('change', () => { S[key] = t; $(`#${key}err`).textContent = ''; if (key === 'time') { const top = $(box).scrollTop; draw(); $(box).scrollTop = top; $('#t' + t).focus({ preventScroll: true }); } else sum(); }); l.append(i, el('span', '', fmt(t))); return l; }));
 }
-const fare = () => RULES.fare * (isReturn() ? 2 : 1);
+const fare = () => RULES.fare[S.trip];
 function sum() {
   const g = S.adults + S.children, cap = { pets: RULES.maxPets, luggage: RULES.maxLuggage };
   $('#gerr').textContent = guestsError(S.adults, S.children);
