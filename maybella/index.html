@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Maybella, private crossings between Mumbai and Mandwa</title>
-<meta name="description" content="Request the Maybella speedboat for a private 30 minute crossing between Mumbai and Mandwa, for up to 10 guests.">
+<meta name="description" content="Request the Maybella speedboat for a private 30 minute crossing between Mumbai and Mandwa, for up to 12 guests.">
 <meta name="theme-color" content="#071c35">
 <link rel="canonical" href="https://innovinetechnologies.com/maybella">
 <meta property="og:type" content="website"><meta property="og:title" content="Maybella, private crossings between Mumbai and Mandwa">
-<meta property="og:description" content="A private speedboat crossing for up to 10 guests.">
+<meta property="og:description" content="A private speedboat crossing for up to 12 guests.">
 <meta property="og:url" content="https://innovinetechnologies.com/maybella"><meta property="og:image" content="https://innovinetechnologies.com/maybella/still-1.jpg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Figtree:wght@400;500;600&display=swap">
@@ -27,7 +27,7 @@
 <div id="hint">Scroll to set off</div><div id="load" role="status"><i></i><span>Preparing the sea</span></div>
 </section>
 <section id="book" aria-labelledby="bh"><div class="panel">
-<h2 id="bh">Reserve your crossing.</h2><p class="lede">The whole boat is yours, for up to 10 guests. Send your request and we will contact you to confirm it.</p>
+<h2 id="bh">Reserve your crossing.</h2><p class="lede">The whole boat is yours, for up to 12 guests. Send your request and we will contact you to confirm it.</p>
 <form id="f" novalidate>
 <p hidden><label>Leave empty <input id="company" tabindex="-1" autocomplete="off"></label></p>
 <fieldset class="route"><legend>Route</legend><label><input type="radio" name="from" id="r1" value="MUM" checked><span>Mumbai to Mandwa</span></label><label><input type="radio" name="from" id="r2" value="MAN"><span>Mandwa to Mumbai</span></label></fieldset>
@@ -41,11 +41,11 @@
 <div class="sum"><p id="sum" aria-live="polite"></p><button class="btn navy" id="send" type="submit">Send booking request</button></div>
 <p id="sendmsg" class="sendmsg" role="status"></p>
 </form>
-<div id="done" hidden tabindex="-1"><h3>Your request is on its way.</h3><p>We will contact you on your mobile or by email to confirm the crossing. Your boat is not booked until we do.</p><dl id="rv"></dl><button class="btn line" id="again" type="button">Make another request</button></div>
+<div id="done" hidden tabindex="-1"><h3>Your request is on its way.</h3><p>We will contact you on your mobile or by email to confirm the crossing. Your boat is not booked until we do.</p><img id="card" alt="" hidden><p id="cardrow" hidden><a class="btn navy" id="getcard">Download the card</a></p><dl id="rv"></dl><button class="btn line" id="again" type="button">Make another request</button></div>
 </div></section>
 </main>
 <footer id="contact"><h2>Contact</h2><p><a href="mailto:support@innovinetechnologies.com">support@innovinetechnologies.com</a></p><p class="legal"><a href="/privacy.html">Privacy policy</a></p></footer>
 <!-- Netlify reads this form at deploy time. app/form.js sends the real values. -->
-<form name="maybella-booking" method="POST" data-netlify="true" netlify-honeypot="company" hidden><input name="subject"><input name="Route"><input name="Trip"><input name="Date"><input name="Departure"><input name="Return date"><input name="Return time"><input name="Adults"><input name="Children"><input name="Pets"><input name="Luggage"><input name="Mobile"><input name="email"><input name="Fare"><input name="company"></form>
+<form name="maybella-booking" method="POST" data-netlify="true" netlify-honeypot="company" enctype="multipart/form-data" hidden><input name="subject"><input name="Route"><input name="Trip"><input name="Date"><input name="Departure"><input name="Return date"><input name="Return time"><input name="Adults"><input name="Children"><input name="Pets"><input name="Luggage"><input name="Mobile"><input name="email"><input name="Fare"><input type="file" name="Booking Query Card"><input name="company"></form>
 <script type="module" src="/maybella/app/app.js"></script>
 </body></html>

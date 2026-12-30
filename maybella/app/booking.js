@@ -1,6 +1,6 @@
 // Settings and small helpers for the booking request form.
 export const RULES = {
-  maxGuests: 10, maxPets: 4, maxLuggage: 20,
+  maxGuests: 12, maxPets: 4, maxLuggage: 20,
   crossing: 30,                                   // minutes
   open: 7 * 60, close: 18 * 60 + 30, step: 30,    // first departure, last departure, interval, in minutes
   notice: 60,                                     // earliest departure offered today, in minutes from now
