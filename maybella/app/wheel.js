@@ -18,7 +18,7 @@ export function timeWheel(box, name, step, changed) {
   function settle() { // read the columns; a time outside the open hours rolls back to the nearest one that is
     if (!box.offsetParent) return; const v = Math.min(W.hi, Math.max(W.lo, hours[H.at()] * 60 + mins[M.at()])), was = W.value; W.value = v; place(true); if (v !== was) changed(v);
   }
-  function place(smooth) { const i = hours.indexOf(Math.floor(W.value / 60)), j = mins.indexOf(W.value % 60); if (H.at() !== i || !smooth) H.go(i, smooth); if (M.at() !== j || !smooth) M.go(j, smooth); H.mark(i); M.mark(j); box.dataset.time = fmt(W.value); }
+  function place(smooth) { const i = hours.indexOf(Math.floor(W.value / 60)), j = mins.indexOf(W.value % 60); for (const [k, n] of [[H, i], [M, j]]) if (k.at() !== n || !smooth) k.go(n, smooth); else if (Math.abs(k.c.scrollTop - n * ROW) > 1) k.go(n); // never rest between two rows H.mark(i); M.mark(j); box.dataset.time = fmt(W.value); }
   W.set = (lo, hi, value) => { const same = lo === W.lo && hi === W.hi && value === W.value; Object.assign(W, { lo, hi, value }); hours = []; for (let h = Math.floor(lo / 60); h <= Math.floor(hi / 60); h++) hours.push(h); H.fill(hours); M.fill(mins); if (box.offsetParent) place(same); };
   W.show = () => place(false);
   return W;
