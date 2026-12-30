@@ -5,7 +5,7 @@ export const RULES = {
   open: 8 * 60 + 30, close: 18 * 60 + 30, step: 5, // first departure, last departure, steps of the time scroller, in minutes
   notice: 60,                                     // earliest departure offered today, in minutes from now
   horizon: 90,                                    // days ahead
-  fare: { one: 12000, return: 18000 },            // rupees, whole boat; return means back on the same day
+  fare: { one: 12000, sameDay: 18000, otherDay: 20000 }, // rupees, whole boat; the last two are returns
 };
 export const PORTS = { MUM: 'Mumbai', MAN: 'Mandwa' };
 export const other = p => (p === 'MUM' ? 'MAN' : 'MUM');
