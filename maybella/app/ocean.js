@@ -173,7 +173,7 @@ export class Ocean {
           vec3 fcCol=(vec3(1.,.86,.70)*1.05*sh*max(.25,dot(N,sun)+.35)+vec3(.36,.45,.56))*(.72+.35*l2.r)*(.78+.22*l1.b);
           col=mix(col,fcCol,clamp(fm,0.,1.)*.95);
           vec3 hz=skyT(normalize(vec3(-V.x,.012,-V.z)),4.); col=mix(col,hz,1.-exp(-pow(dist*haze,1.15)));
-          outc=vec4(col,1.); }` });
+          outc=vec4(min(col,vec3(9.)),1.); }` });
     this.mesh = new THREE.Mesh(g, mat); this.mesh.frustumCulled = false;
   }
   fft() {

@@ -96,7 +96,7 @@ export async function start({ canvas, onProgress, tier = 2, warm = 90 }) {
   const hz = sea.u.haze; const mumbai = makeMumbai(sky, hz), mandwa = makeMandwa(sky, hz, tier); mumbai.position.set(-2600, 0, -350); scene.add(mumbai, mandwa); onProgress(.9); await new Promise(q => setTimeout(q));
 
   // ---------- frame buffers ----------
-  let W = 1, H = 1, portrait = false; const hdr = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: tier > 1 ? 4 : 2, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), refl = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
+  let W = 1, H = 1, portrait = false; const hdr = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), refl = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
   sea.u.refl.value = refl.texture; sea.u.shMat.value = sc.matrix;
   const grade = pass(`precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D map; uniform float t,asp,expo;
     vec3 b(float l,float k){ vec2 s=k/vec2(textureSize(map,int(l))); return (textureLod(map,vUv+s*vec2(1,1),l)+textureLod(map,vUv+s*vec2(-1,1),l)+textureLod(map,vUv+s*vec2(1,-1),l)+textureLod(map,vUv+s*vec2(-1,-1),l)).rgb*.25; }
@@ -106,7 +106,7 @@ export async function start({ canvas, onProgress, tier = 2, warm = 90 }) {
       c=aces(c*expo); c=pow(c,vec3(1./2.2)); float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.14); c=mix(c,c*c*(3.-2.*c),.42); c+=vec3(-.006,.0,.010)*(1.-l);
       vec2 q=(vUv-.5)*vec2(min(asp,1.6),1.); c*=1.-.17*smoothstep(.4,1.1,length(q)); c+=(h(gl_FragCoord.xy+fract(t)*91.)-.5)*.012; o=vec4(c,1.); }`, { map: { value: hdr.texture }, t: { value: 0 }, asp: { value: 1 }, expo: { value: 1.42 } });
   let scale = tier > 1 ? 1 : .8;
-  function resize() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight, pr = Math.min(devicePixelRatio || 1, tier > 1 ? 1.75 : 1.25) * scale; W = Math.max(2, Math.round(w * pr)); H = Math.max(2, Math.round(h * pr)); r.setSize(W, H, false); hdr.setSize(W, H); refl.setSize(W >> 1, H >> 1); portrait = h > w * 1.05; cam.aspect = W / H; sea.u.res.value.set(W, H); grade.uniforms.asp.value = W / H; }
+  function resize() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight, pr = Math.min(devicePixelRatio || 1, tier > 1 ? 1.75 : 1.5) * scale, w1 = Math.max(2, Math.round(w * pr)), h1 = Math.max(2, Math.round(h * pr)); if (w1 === W && h1 === H) return; W = w1; H = h1; r.setSize(W, H, false); hdr.setSize(W, H); refl.setSize(W >> 1, H >> 1); portrait = h > w * 1.05; cam.aspect = W / H; sea.u.res.value.set(W, H); grade.uniforms.asp.value = W / H; }
 
   // ---------- one frame ----------
   const pose = { y: 0, p: 0, r: 0 }, tmp = V(0, 0, 0), look = V(0, 0, 0), a = V(0, 0, 0), M = new THREE.Matrix4(), hide = [sea.mesh, spray, mumbai, mandwa, dome]; let T = 0, shadowDone = false, spd = 12.5;
@@ -121,7 +121,7 @@ export async function start({ canvas, onProgress, tier = 2, warm = 90 }) {
     if (on > 0) { a.copy(tmp).applyMatrix4(M); tmp.lerp(a, on); a.copy(look).applyMatrix4(M); look.lerp(a, on); }
     const dr = 1 - on * .8; tmp.x += (.10 * Math.sin(T * .53) + .04 * Math.sin(T * 1.31)) * dr; tmp.y += (.07 * Math.sin(T * .71 + 1)) * dr; tmp.z += .09 * Math.sin(T * .43 + 2) * dr;
     if (on < .5) tmp.y = Math.max(tmp.y, h(tmp.x, tmp.z) + .55);
-    cam.position.copy(tmp); cam.up.set(.006 * Math.sin(T * .6), 1, 0); cam.lookAt(look); cam.fov = c[6]; cam.clearViewOffset(); cam.setViewOffset(W, H, -c[7] * W, -c[8] * H, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    cam.near = on > 0 ? .06 : .4; cam.position.copy(tmp); cam.up.set(.006 * Math.sin(T * .6), 1, 0); cam.lookAt(look); cam.fov = c[6]; cam.clearViewOffset(); cam.setViewOffset(W, H, -c[7] * W, -c[8] * H, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const d = shoreAt(p); mandwa.position.set(d, 0, 0); mandwa.visible = d < 3100; mumbai.visible = p < .5;
     spray.visible = k > .12; const su = spray.material.uniforms; su.t.value = T; su.spd.value = spd; su.px.value = H / (2 * Math.tan(cam.fov * Math.PI / 360)); su.M.value.copy(M);
     if (!shadowDone) { r.shadowMap.needsUpdate = true; hide.forEach(o => o.userData.v = o.visible); hide.forEach(o => o.visible = false); r.setRenderTarget(hdr); r.clear(); r.render(scene, cam); hide.forEach(o => o.visible = o.userData.v); shadowDone = true; sea.u.shMap.value = sc.map.texture; }
@@ -131,6 +131,8 @@ export async function start({ canvas, onProgress, tier = 2, warm = 90 }) {
     if (near) { const vis = hide.map(o => o.visible); hide.forEach(o => o.visible = false); scene.scale.y = -1; scene.updateMatrixWorld(true); const si = sc.intensity; sc.intensity = 0; const ei = scene.environment; r.setRenderTarget(refl); r.setClearColor(0, 0); r.clear(); r.clippingPlanes = [new THREE.Plane(V(0, -1, 0), .05)]; r.render(scene, cam); r.clippingPlanes = []; scene.scale.y = 1; scene.updateMatrixWorld(true); sc.intensity = si; hide.forEach((o, i) => o.visible = vis[i]); }
     r.setRenderTarget(hdr); r.setClearColor(0, 1); r.clear(); r.render(scene, cam); grade.uniforms.t.value = T; blit(r, grade, null);
   }
-  resize(); for (let i = 0; i < warm; i++) sea.stepFoam(.085, 12.5); advance(.016, 0); draw(0); onProgress(1);
-  return { advance, draw, resize, renderer: r, get size() { return [W, H]; }, setScale(s) { scale = s; resize(); }, get scale() { return scale; }, warm(n, p) { for (let i = 0; i < n; i++) { sea.t += .08; sea.u.off.value.x += speedAt(p) * .08; sea.stepFoam(.08, speedAt(p)); } T += n * .08; }, cam, sea, info: () => r.info.render };
+  resize(); for (let i = 0; i < warm; i++) sea.stepFoam(.085, 12.5); advance(.016, 0); draw(0);
+  for (const p of [.3, .58, .84, 1]) { spd = speedAt(p); draw(p); await new Promise(q => setTimeout(q)); } // meet every view once while loading, so none stutters on first sight
+  spd = speedAt(0); draw(0); onProgress(1);
+  return { advance, draw, resize, renderer: r, get size() { return [W, H]; }, setScale(s) { scale = s; resize(); }, get scale() { return scale; }, floor: tier > 1 ? .5 : .56, warm(n, p) { for (let i = 0; i < n; i++) { sea.t += .08; sea.u.off.value.x += speedAt(p) * .08; sea.stepFoam(.08, speedAt(p)); } T += n * .08; }, cam, sea, info: () => r.info.render };
 }
