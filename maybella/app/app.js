@@ -57,11 +57,12 @@ function pickTier() { // lighter settings for phones and integrated graphics
   return /intel|mali|adreno|powervr|apple gpu|swiftshader|uhd|iris/i.test(n) && !/apple m\d/i.test(n) || Math.min(screen.width, screen.height) < 700 ? 1 : 2;
 }
 function fail(why) { live = null; load.hidden = true; body.classList.remove('live'); mode('hero'); $('#helmgo').hidden = true; console.info('Showing the still picture:', why); }
-let last = 0, acc = 0, n = 0, good = 0, fps = null;
+let last = 0, acc = 0, n = 0, good = 0, fps = null, was = null, settled = false;
 function tick(t) {
   requestAnimationFrame(tick); const raw = t - last, dt = Math.min(.05, raw / 1000 || .016); last = t; if (!live || live.hold || document.hidden || book.open && innerWidth <= 640) return;
   if (playing) live.advance(dt); else if (dirty > 0) { dirty--; const s = live.S.spd; live.advance(.0001 + dt * .0); live.settle(dt); live.S.spd = s; } else return; live.draw();
-  if (raw < 400) { acc += raw; n++; } if (n === 40) { const ms = acc / n; acc = n = 0; if (fps) fps.textContent = `${Math.round(1000 / ms)} frames a second at ${live.size.join(' by ')}, quality ${live.tier}, scale ${live.scale.toFixed(2)}`; if (ms > 27 && live.scale > .42) { live.setScale(live.scale * .84); good = 0; } else if (ms < 17.8 && live.scale < 1 && ++good > 5) { live.setScale(Math.min(1, live.scale * 1.08)); good = 0; } }
+  if (raw < 400) { acc += raw; n++; } if (n === 40) { const ms = acc / n; acc = n = 0; if (fps) fps.textContent = `${Math.round(1000 / ms)} frames a second at ${live.size.join(' by ')}, quality ${live.tier}, scale ${live.scale.toFixed(2)}`; if (was && ms > was.ms * .93) { live.setScale(was.scale); was = null; settled = true; } // a smaller picture did not help, so keep the sharper one
+    else if (ms > 27 && live.scale > .42 && !settled) { was = { ms, scale: live.scale }; live.setScale(live.scale * .84); good = 0; } else { was = null; if (ms < 17.8 && live.scale < 1 && ++good > 5) { live.setScale(Math.min(1, live.scale * 1.08)); good = 0; } } }
 }
 async function begin() {
   const tier = pickTier(); if (!tier) return fail('no WebGL 2'); try {
