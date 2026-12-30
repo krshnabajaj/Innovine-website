@@ -29,11 +29,11 @@ async function begin() {
   catch (e) { fallback(e.message); }
 }
 // Changing the picture size clears the canvas, so it only ever happens just before a draw. One step down at a time, and
-// back up for good if a step did not help (a phone in low power mode is capped at 30 frames a second whatever we do).
+// back up for good if the phone simply caps itself at 30 frames a second, as it does in low power mode.
 let last = 0, acc = 0, n = 0, before = null, settled = false, motion = 1, held = false;
 function tune(raw) {
   if (settled || raw > 400) return; if (++n <= 12) return; acc += raw; if (n < 60) return; const ms = acc / 48; acc = n = 0;
-  if (before && ms > before.ms * .93) { film.setScale(before.scale); settled = true; return; }
+  if (before && before.ms > 32 && before.ms < 35 && ms > 32 && ms < 35) { film.setScale(before.scale); settled = true; return; }
   if (ms > 23 && film.scale > film.floor) { before = { ms, scale: film.scale }; film.setScale(Math.max(film.floor, film.scale * .86)); } else before = null;
 }
 const wake = () => { held = false; }; document.addEventListener('visibilitychange', wake); addEventListener('pageshow', wake); addEventListener('resize', wake);
