@@ -9,7 +9,7 @@ export const RULES = {
 };
 export const PORTS = { MUM: 'Mumbai', MAN: 'Mandwa' };
 export const other = p => (p === 'MUM' ? 'MAN' : 'MUM');
-export function times(now = null) { const out = []; for (let t = RULES.open; t <= RULES.close; t += RULES.step) out.push({ time: t, gone: now !== null && t < now + RULES.notice }); return out; }
+export function times(from = 0) { const out = []; for (let t = RULES.open; t <= RULES.close; t += RULES.step) if (t >= from) out.push(t); return out; } // departures at or after `from`, in minutes
 export const guestsError = (adults, children) => adults < 1 ? 'At least one adult is needed.' : adults + children > RULES.maxGuests ? `Maybella carries up to ${RULES.maxGuests} guests.` : '';
 export const addDays = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
 export const indiaNow = (ms = Date.now()) => { const s = new Date(ms + 330 * 60000).toISOString(); return { date: s.slice(0, 10), min: +s.slice(11, 13) * 60 + +s.slice(14, 16) }; };

@@ -31,8 +31,10 @@
 <form id="f" novalidate>
 <p hidden><label>Leave empty <input id="company" tabindex="-1" autocomplete="off"></label></p>
 <fieldset class="route"><legend>Route</legend><label><input type="radio" name="from" id="r1" value="MUM" checked><span>Mumbai to Mandwa</span></label><label><input type="radio" name="from" id="r2" value="MAN"><span>Mandwa to Mumbai</span></label></fieldset>
+<fieldset class="route"><legend>Trip</legend><label><input type="radio" name="trip" id="k1" value="one" checked><span>One way</span></label><label><input type="radio" name="trip" id="k2" value="return"><span>Return</span></label></fieldset>
 <div class="field"><label for="date">Date</label><input type="date" id="date" required></div>
-<fieldset class="times"><legend>Departure <small>India time</small></legend><div id="slots"></div><p id="slotmsg" class="slotmsg" role="status"></p><p id="timeerr" class="err" role="alert"></p></fieldset>
+<fieldset class="times"><legend>Time of departure <small>India time</small></legend><div id="slots"></div><p id="timeerr" class="err" role="alert"></p></fieldset>
+<div id="backbox" hidden><div class="field"><label for="backdate">Return date</label><input type="date" id="backdate"></div><fieldset class="times"><legend>Time of return <small>India time</small></legend><div id="backslots"></div><p id="backmsg" class="slotmsg" role="status"></p><p id="backerr" class="err" role="alert"></p></fieldset></div>
 <fieldset class="counts"><legend>On board</legend><div id="counts"></div><p id="gerr" class="err" role="alert"></p></fieldset>
 <div class="field"><label for="tel">Mobile number</label><input id="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91" required><p class="err" id="telerr" role="alert"></p></div>
 <div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="email" required><p class="err" id="mailerr" role="alert"></p></div>
@@ -44,6 +46,6 @@
 </main>
 <footer id="contact"><h2>Contact</h2><p><a href="mailto:support@innovinetechnologies.com">support@innovinetechnologies.com</a></p><p class="legal"><a href="/privacy.html">Privacy policy</a></p></footer>
 <!-- Netlify reads this form at deploy time. app/form.js sends the real values. -->
-<form name="maybella-booking" method="POST" data-netlify="true" netlify-honeypot="company" hidden><input name="subject"><input name="Route"><input name="Date"><input name="Departure"><input name="Adults"><input name="Children"><input name="Pets"><input name="Luggage"><input name="Mobile"><input name="email"><input name="Fare"><input name="company"></form>
+<form name="maybella-booking" method="POST" data-netlify="true" netlify-honeypot="company" hidden><input name="subject"><input name="Route"><input name="Trip"><input name="Date"><input name="Departure"><input name="Return date"><input name="Return time"><input name="Adults"><input name="Children"><input name="Pets"><input name="Luggage"><input name="Mobile"><input name="email"><input name="Fare"><input name="company"></form>
 <script type="module" src="/maybella/app/app.js"></script>
 </body></html>
