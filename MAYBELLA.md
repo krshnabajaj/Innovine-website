@@ -1,6 +1,6 @@
 # Maybella booking app
 
-- `/maybella` is the 3D page and booking form. `/maybella/pass?t=…` is a boarding pass. `/maybella/crew` is the crew area.
+- `/maybella` is the scroll-driven 3D film and booking form. `/maybella/pass?t=…` is a boarding pass. `/maybella/crew` is the crew area.
 - `maybella/app/booking.js` holds the timetable rules, shared by the page and the server.
 - `netlify/functions/` holds the API, `netlify/lib/` the shared code, `netlify/database/migrations/` the tables. Netlify applies migrations on deploy; never edit one that has been applied.
 

@@ -25,7 +25,7 @@ function draw() {
   const box = $('#slots'), all = list(S.from); if (day && !all.some(s => s.time === S.time && !s.reason)) S.time = null; box.replaceChildren();
   for (const s of all) { const l = el('label', 'slot'), i = el('input'), b = el('span', '', fmt(s.time)); i.type = 'radio'; i.name = 'time'; i.id = 't' + s.time; i.value = s.time; i.disabled = !!s.reason; i.checked = s.time === S.time; if (s.reason) b.append(el('small', '', s.reason)); i.addEventListener('change', () => { S.time = s.time; sum(); }); l.append(i, b); box.append(l); }
   const shut = day && !day.open; $('#closed').hidden = !shut; if (shut) $('#closed').textContent = 'Online booking opens soon.' + (rules.phone ? ` To book now, call ${rules.phone}.` : ''); $('#f .sum button').disabled = !!shut || !day;
-  const c = [rules.phone, rules.email].filter(Boolean); $('#contact').hidden = !c.length; if (c.length) { const p = $('#contact p'); p.replaceChildren(); c.forEach((x, i) => { const a = el('a', '', x); a.href = (x.includes('@') ? 'mailto:' : 'tel:') + x.replace(/\s/g, ''); p.append(i ? ', ' : '', a); }); }
+  const c = [rules.phone, rules.email].filter(Boolean); if (c.length) { const p = $('#contacts'); p.replaceChildren(); c.forEach((x, i) => { const a = el('a', '', x); a.href = (x.includes('@') ? 'mailto:' : 'tel:') + x.replace(/\s/g, ''); p.append(i ? ', ' : '', a); }); }
   sum();
 }
 const fare = () => fareFor(rules, S.from, S.date);
@@ -42,7 +42,7 @@ for (const k of ['tel', 'email']) $('#' + k).addEventListener('input', e => { S[
 
 // ---------- review ----------
 const panes = ['#f', '#review', '#done'];
-function pane(id) { for (const p of panes) $(p).hidden = p !== id; $('.panel > .lede').hidden = $('#bh').hidden = id === '#done'; $('#more').hidden = id === '#review'; if (id !== '#f') $(id).focus({ preventScroll: true }); book.scrollTop = 0; }
+function pane(id) { for (const p of panes) $(p).hidden = p !== id; $('.panel > .lede').hidden = $('#bh').hidden = id === '#done'; if (id !== '#f') $(id).focus({ preventScroll: true }); book.scrollIntoView(); }
 $('#f').addEventListener('submit', e => {
   e.preventDefault(); const tel = phoneOk(S.tel), mail = emailOk(S.email); $('#telerr').textContent = tel ? '' : 'Enter a mobile number with at least 10 digits.'; $('#mailerr').textContent = mail ? '' : 'Enter an email address like name@example.com.';
   if (S.time === null) { $('#sum').textContent = 'Choose a departure time to continue.'; $('#slots input:not(:disabled)')?.focus(); return; } if (!tel) return $('#tel').focus(); if (!mail) return $('#email').focus(); if (guestsError(S.adults, S.children, rules) || !day?.open) return;
@@ -54,7 +54,6 @@ $('#back').onclick = () => { pane('#f'); load(); };
 // ---------- payment ----------
 const checkout = () => window.Razorpay ? Promise.resolve() : new Promise((ok, no) => { const s = el('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('The payment window could not be loaded. Check your connection and try again.')); }; document.head.append(s); });
 const key = () => JSON.stringify([S.from, S.date, S.time, S.adults, S.children, S.pets, S.luggage, S.tel, S.email]);
-const show = () => { if (!book.open) $('[data-book]').click(); };
 let busy = false;
 $('#go').onclick = async () => {
   if (busy) return; busy = true; const go = $('#go'), say = t => { $('#pay').textContent = t; }; go.disabled = $('#back').disabled = true; say('Holding your time');
@@ -63,14 +62,14 @@ $('#go').onclick = async () => {
     if (!(held && held.key === key() && Date.parse(held.until) - Date.now() > 90000)) { const { tel, ...t } = S, h = await api('book', { ...t, tel, amount: fare(), release: held?.token }); held = { ...h, rzp: h.key, key: key() }; store.set(h.token); }
     const h = held, till = new Date(h.until).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }); say('');
     await new Promise(end => {
-      let paid = false; const over = t => { show(); pane('#review'); say(t); end(); };
+      let paid = false; const over = t => { say(t); $('#go').scrollIntoView({ block: 'center' }); end(); };
       const r = new window.Razorpay({
         key: h.rzp, order_id: h.order, amount: h.amount, currency: 'INR', name: 'Maybella', description: `${PORTS[S.from]} to ${PORTS[other(S.from)]}, ${nice(S.date)}, ${fmt(S.time)}`, prefill: { contact: S.tel.replace(/[\s-]/g, ''), email: S.email }, theme: { color: '#071c35' },
         timeout: Math.max(60, Math.floor((Date.parse(h.until) - Date.now()) / 1000) - 45),
-        handler: async p => { paid = true; show(); await finish(h, p); end(); },
+        handler: async p => { paid = true; await finish(h, p); end(); },
         modal: { ondismiss: () => { if (!paid) over(Date.now() < Date.parse(h.until) - 90000 ? `Payment was not completed. Your time is held until ${till}.` : 'Payment was not completed and your time has been released.'); } },
       });
-      book.close(); r.open(); // the payment window cannot sit above an open dialog
+      r.open();
     });
   } catch (e) { say(e.message); if (e.code === 'taken' || e.code === 'fare' || e.code === 'closed') { pane('#f'); await load(); $('#slotmsg').textContent = e.message; } }
   finally { busy = false; go.disabled = $('#back').disabled = false; }
@@ -93,7 +92,7 @@ $('#again').onclick = () => { store.set(null); S.time = null; pane('#f'); load()
 $('#again-f').addEventListener('submit', async e => { e.preventDefault(); const v = $('#remail').value.trim(), m = $('#rmsg'); if (!emailOk(v)) { m.textContent = 'Enter an email address like name@example.com.'; return $('#remail').focus(); } m.textContent = 'Sending'; try { await api('resend', { email: v }); m.textContent = 'If that email has upcoming bookings, the passes are on their way.'; } catch (x) { m.textContent = x.message; } });
 
 date.value = S.date; draw(); load();
-for (const b of document.querySelectorAll('[data-book]')) b.addEventListener('click', () => { if (!$('#f').hidden) load(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && book.open && !$('#f').hidden) load(); });
+new IntersectionObserver(e => { if (e.at(-1).isIntersecting && !$('#f').hidden) load(); }).observe(book); // fresh times whenever the form comes into view
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#f').hidden) load(); });
 // Coming back after a payment app reloaded the page.
-const pending = store.get(); if (pending) api('pass?t=' + pending).then(p => { if (p.status === 'confirmed' && p.source === 'web') { show(); settled(pending, 'confirmed'); } else if (p.status !== 'held') store.set(null); }).catch(() => store.set(null));
+const pending = store.get(); if (pending) api('pass?t=' + pending).then(p => { if (p.status === 'confirmed' && p.source === 'web') { settled(pending, 'confirmed'); } else if (p.status !== 'held') store.set(null); }).catch(() => store.set(null));

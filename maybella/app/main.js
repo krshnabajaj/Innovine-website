@@ -1,183 +1,121 @@
-// Maybella live 3D: the boat, the sea and a camera the visitor controls. Metres; the bow points to local +x, starboard is +z.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { Ocean, TIMES, makeSky, makeSpray, pass, blit } from './ocean.js';
-import { makeMumbai, makeMandwa, LAMPS } from './coast.js';
+import { Ocean, makeSky, makeSpray, pass, blit } from './ocean.js';
+import { makeMumbai, makeMandwa } from './coast.js';
 
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t, damp = (a, b, k, dt) => mix(a, b, 1 - Math.exp(-k * dt));
-for (const k in TIMES) TIMES[k].sunV = V(...TIMES[k].sun).normalize();
+const V = (x, y, z) => new THREE.Vector3(x, y, z), $ = s => document.querySelector(s), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 
-// ---------- camera views ----------
-// orbit views circle the boat (az 0 = off the bow, positive = starboard side); seat views ride on board (yaw 0 = looking forward)
-export const VIEWS = {
-  hero: { az: .60, el: .155, dist: 15.5, at: [3.5, 1.0, 0], fov: 32 },
-  around: { az: .78, el: .30, dist: 16, at: [3.7, .9, 0], fov: 36 },
-  chase: { az: 2.72, el: .24, dist: 14, at: [5, 1.2, 0], fov: 44 },
-  water: { az: .50, el: .045, dist: 11.5, at: [4, 1.05, 0], fov: 40 },
-  above: { az: 2.35, el: .98, dist: 27, at: [1.5, 0, 0], fov: 38 },
-  helm: { seat: [2.80, 1.90, .62], yaw: -.02, pitch: -.13, fov: 66 },
-  bow: { seat: [5.15, 2.0, 0], yaw: 0, pitch: -.27, fov: 62 },
-  lounge: { seat: [3.45, 1.95, -.15], yaw: 3.02, pitch: -.30, fov: 66 },
-};
-// the film: moving shots, cut together. [seconds, from, to]
-const FILM = [
-  [8, { az: .95, el: .05, dist: 13, at: [4, 1.1, 0], fov: 34 }, { az: .35, el: .09, dist: 11, at: [4.4, 1, 0], fov: 34 }],
-  [7, { az: 2.6, el: .75, dist: 34, at: [0, 0, 0], fov: 36 }, { az: 2.15, el: .42, dist: 20, at: [3, .5, 0], fov: 38 }],
-  [6, { az: 1.62, el: .03, dist: 7.5, at: [1.2, .8, 0], fov: 44 }, { az: 1.45, el: .05, dist: 7.2, at: [5.6, 1, 0], fov: 44 }],
-  [7, { seat: [1.7, 1.98, .1], yaw: -.05, pitch: -.13, fov: 64 }, { seat: [2.7, 1.96, 0], yaw: .02, pitch: -.12, fov: 60 }],
-  [8, { az: -.55, el: .10, dist: 15, at: [4, 1, 0], fov: 32 }, { az: -1.05, el: .07, dist: 12.5, at: [3.6, 1, 0], fov: 32 }],
-  [7, { az: 3.0, el: .16, dist: 11, at: [4, 1.3, 0], fov: 46 }, { az: 2.75, el: .34, dist: 19, at: [5, 1, 0], fov: 42 }],
+// ---------- the shot list: p = scroll progress, pos/look in metres (bow points to +x, starboard is +z) ----------
+// fov in degrees, sx/sy slide the frame so the boat sits clear of the text, on = 1 when the camera rides with the boat
+const wide = [
+  { p: 0.00, pos: [19, 10.5, 13.5], look: [2.6, .6, 0], fov: 33, sx: .20, sy: .02 },
+  { p: 0.10, pos: [17.5, 7.6, 12.5], look: [2.8, .7, 0], fov: 33, sx: .20, sy: .02 },
+  { p: 0.24, pos: [15.2, 1.7, 8.2], look: [4.6, .9, 0], fov: 34, sx: .20, sy: .03 },
+  { p: 0.34, pos: [9.8, 1.25, 8.6], look: [4.4, 1.05, 0], fov: 38, sx: .20, sy: .02 },
+  { p: 0.43, pos: [-1.5, 2.3, 8.4], look: [3.2, 1.2, 0], fov: 40, sx: .10, sy: 0 },
+  { p: 0.50, pos: [-4.6, 2.75, 2.6], look: [4, 1.5, 0], fov: 44, sx: .03, sy: 0, on: .8 },
+  { p: 0.56, pos: [-.2, 2.05, .05], look: [6, 1.45, 0], fov: 56, sx: .02, sy: 0, on: 1 },
+  { p: 0.61, pos: [1.45, 1.92, -.05], look: [7, 1.32, -.1], fov: 64, sx: 0, sy: .09, on: 1 },
+  { p: 0.68, pos: [1.7, 1.90, -.10], look: [7.2, 1.34, -.15], fov: 62, sx: 0, sy: .09, on: 1 },
+  { p: 0.75, pos: [-1.6, 2.12, -.1], look: [9, 1.7, 0], fov: 54, sx: .03, sy: 0, on: 1 },
+  { p: 0.82, pos: [-10, 4.6, 5.5], look: [9, 1.6, -1], fov: 42, sx: .14, sy: .02 },
+  { p: 0.90, pos: [-16, 7.4, 13], look: [16, 1.6, -7], fov: 38, sx: .14, sy: .02 },
+  { p: 1.00, pos: [-12, 3.6, 16], look: [7, 1.7, -5], fov: 40, sx: -.21, sy: .02 },
 ];
-
-// ---------- surface detail added on top of the baked model ----------
-const N3 = `float hh(vec3 p){ p=fract(p*.3183+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); } float n3(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z); }`;
-const HEIGHT = { // bump height in metres; q = position on the boat, fp = size of one pixel there
-  gel: 'h=n3(q*7.)*.0007;', vinyl: 'h=n3(q*vec3(17.,9.,17.))*.0022+n3(q*380.)*.00022*smoothstep(.0022,.0005,fp);',
-  deck: 'h=(n3(q*230.)+n3(q*470.))*.0015*smoothstep(.006,.001,fp);', canvas: 'h=(sin(q.x*1500.)+sin(q.z*1500.))*.00008*smoothstep(.003,.0006,fp)+n3(q*vec3(2.4,1.,3.1))*.006;', plain: 'h=0.;',
-};
-function detail(m, kind, U) {
-  const shimmer = kind === 'gel' ? 1 : 0;
-  m.customProgramCacheKey = () => 'live-' + kind + (m.userData.k || '');
-  m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vQ; uniform mat4 invB; uniform float uT,uWind;').replace('#include <begin_vertex>', `#include <begin_vertex>
-      vQ=(invB*modelMatrix*vec4(transformed,1.)).xyz;
-      ${kind === 'canvas' ? 'float fm=max(0.,1.-pow(abs(vQ.z)/1.16,4.))*max(0.,sin(3.1416*clamp((vQ.x-.85)/4.15,0.,1.))); transformed.y+=(.011*sin(vQ.x*5.2+uT*13.+sin(vQ.z*3.+uT*4.))+.007*sin(vQ.x*9.1-vQ.z*5.+uT*21.))*fm*uWind/length(modelMatrix[1].xyz);' : ''}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vQ; uniform float uT; uniform sampler2D lace; uniform vec3 sunC; ${N3}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n vec3 q=vQ; float fp=length(fwidth(q));
-        ${kind === 'deck' ? 'diffuseColor.rgb*=.72+.5*n3(q*190.)*smoothstep(.008,.001,fp)+.16*n3(q*5.);' : ''}${kind === 'canvas' ? 'diffuseColor.rgb*=.92+.14*n3(q*vec3(1.6,1.,2.2));' : ''}${kind === 'vinyl' ? 'diffuseColor.rgb*=.93+.12*n3(q*6.);' : ''}
-        ${shimmer ? 'float wet=smoothstep(.36,.02,q.y+.12*n3(q*vec3(3.,2.,3.)))*smoothstep(-1.,-.3,q.y); diffuseColor.rgb*=1.-.22*wet;' : ''}`)
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n ${shimmer ? 'roughnessFactor=mix(roughnessFactor*(.85+.3*n3(q*2.1)),.08,wet*.8);' : ''}${kind === 'vinyl' ? 'roughnessFactor*=.86+.28*n3(q*30.);' : ''}`)
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n { float h; ${HEIGHT[kind]} vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition); vec3 r1=cross(dy,normal),r2=cross(normal,dx); float dt=dot(dx,r1); vec3 g=sign(dt)*(dFdx(h)*r1+dFdy(h)*r2); normal=normalize(abs(dt)*normal-g); }`)
-      .replace('#include <opaque_fragment>', `${shimmer ? `{ // sunlight bouncing up off the water
-          vec3 wn=inverseTransformDirection(normal,viewMatrix); vec2 cu=vec2(q.x+q.z*.4,q.y*1.5+q.z*.3)*.20; float ca=min(texture2D(lace,cu+vec2(uT*.031,uT*.043)).r,texture2D(lace,cu*1.13-vec2(uT*.037,-uT*.026)).r);
-          outgoingLight+=diffuseColor.rgb*sunC*(pow(ca,1.3)*.8+.05)*smoothstep(1.25,.1,q.y)*smoothstep(.45,-.35,wn.y); }` : ''}\n#include <opaque_fragment>`);
-  };
+const tall = [ // portrait phones: boat in the lower half, words above
+  { p: 0.00, pos: [23, 15, 16], look: [3.2, .6, 0], fov: 40, sx: 0, sy: .15 },
+  { p: 0.10, pos: [21, 11, 15], look: [3.2, .7, 0], fov: 40, sx: 0, sy: .15 },
+  { p: 0.24, pos: [18.5, 2.3, 7.2], look: [5, 1, 0], fov: 42, sx: 0, sy: .13 },
+  { p: 0.34, pos: [17, 1.8, 8.6], look: [4.6, 1.1, 0], fov: 44, sx: 0, sy: .13 },
+  { p: 0.43, pos: [-1, 2.8, 14], look: [3.6, 1.2, 0], fov: 52, sx: 0, sy: .10 },
+  { p: 0.50, pos: [-6, 3.2, 2.2], look: [4, 1.4, 0], fov: 54, sx: 0, sy: .06, on: .8 },
+  { p: 0.56, pos: [-.2, 2.05, .05], look: [6, 1.4, 0], fov: 72, sx: 0, sy: .05, on: 1 },
+  { p: 0.61, pos: [1.2, 1.95, 0], look: [7, 1.2, -.1], fov: 80, sx: 0, sy: .08, on: 1 },
+  { p: 0.68, pos: [1.4, 1.93, 0], look: [7, 1.2, -.1], fov: 78, sx: 0, sy: .08, on: 1 },
+  { p: 0.75, pos: [-1.6, 2.12, 0], look: [9, 1.6, 0], fov: 68, sx: 0, sy: .05, on: 1 },
+  { p: 0.82, pos: [-13, 5.5, 5], look: [9, 1.4, -1], fov: 54, sx: 0, sy: .12 },
+  { p: 0.90, pos: [-22, 9, 13], look: [12, 1.5, -6], fov: 52, sx: 0, sy: .12 },
+  { p: 1.00, pos: [-18, 5, 16], look: [8, 1.8, -5], fov: 52, sx: 0, sy: .10 },
+];
+function track(K) { // monotone-ish Catmull-Rom through uneven keys
+  const F = k => [...k.pos, ...k.look, k.fov, k.sx, k.sy, k.on || 0], v = K.map(F), n = K.length;
+  const m = v.map((a, i) => a.map((_, c) => { if (!i || i === n - 1) return 0; const d0 = (v[i][c] - v[i - 1][c]) / (K[i].p - K[i - 1].p), d1 = (v[i + 1][c] - v[i][c]) / (K[i + 1].p - K[i].p); return d0 * d1 <= 0 ? 0 : 2 * d0 * d1 / (d0 + d1); }));
+  return p => { let i = 0; while (i < n - 2 && p > K[i + 1].p) i++; const h = K[i + 1].p - K[i].p, t = clamp((p - K[i].p) / h), t2 = t * t, t3 = t2 * t; return v[i].map((a, c) => (2 * t3 - 3 * t2 + 1) * a + (t3 - 2 * t2 + t) * h * m[i][c] + (3 * t2 - 2 * t3) * v[i + 1][c] + (t3 - t2) * h * m[i + 1][c]); };
 }
-const KIND = { gelcoat: 'gel', hull: 'gel', bottom: 'gel', liner: 'gel', engine: 'gel', vinyl_navy: 'vinyl', vinyl_seat: 'vinyl', deck: 'deck', canvas: 'canvas', canvas_in: 'canvas' };
+const paths = { wide: track(wide), tall: track(tall) };
+const speedAt = p => 12.5 * (1 - ss(.76, .97, p) * .985);           // m/s, easing down for the jetty
+const shoreAt = p => p < .5 ? 3200 : 158 + 2500 * (1 - ss(.46, .955, p)) ** 1.7; // distance to Mandwa ahead
 
-export async function start({ canvas, onProgress, tier = 2, time = 'golden', calm = false }) {
+export async function start({ canvas, onProgress, tier = 2, warm = 90 }) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   if (!r.extensions.get('EXT_color_buffer_float')) throw new Error('float targets unavailable');
   r.extensions.get('OES_texture_float_linear'); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.autoClear = false;
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, .06, 16000), sun = V(), tl = new THREE.TextureLoader(), base = new URL('.', import.meta.url).href, pause = () => new Promise(q => setTimeout(q));
+  const sun = V(-.30, .335, .86).normalize(), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, .06, 16000);
+  const L = new GLTFLoader(), tl = new THREE.TextureLoader(), base = new URL('.', import.meta.url).href;
   onProgress(.08);
-  const [gltf, logo, reg] = await Promise.all([import('./boat.js').then(async m => { const gz = Uint8Array.from(atob(m.default), c => c.charCodeAt(0)); return new GLTFLoader().parseAsync(await new Response(new Response(gz).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), base); }), tl.loadAsync('/maybella/logo.png'), tl.loadAsync('/maybella/reg.png')]);
-  onProgress(.55); await pause();
-
-  // ---------- light: each time of day is made once, then kept ----------
-  const pm = new THREE.PMREMGenerator(r), made = {}, skyU = { value: null };
-  const lightSet = k => made[k] ||= (() => { const sky = makeSky(r, TIMES[k]); return { sky: sky.texture, env: pm.fromEquirectangular(sky.texture).texture }; })();
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { sky: skyU, sun: { value: sun }, disc: { value: V(1, 1, 1) } }, vertexShader: 'varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); gl_Position=p.xyww; }', fragmentShader: 'varying vec3 d; uniform sampler2D sky; uniform vec3 sun,disc; void main(){ vec3 n=normalize(d); n.y=max(n.y,.004); n=normalize(n); vec3 c=textureLod(sky,vec2(atan(n.z,n.x)/6.2831853+.5,asin(n.y)/3.14159265+.5),0.).rgb; c+=disc*smoothstep(.99985,.99993,dot(normalize(d),sun)); gl_FragColor=vec4(c,1.); }' }));
+  const [gltf, logo, reg] = await Promise.all([import('./boat.js').then(async m => { const gz = Uint8Array.from(atob(m.default), c => c.charCodeAt(0)); return L.parseAsync(await new Response(new Response(gz).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), base); }), tl.loadAsync('/maybella/logo.png'), tl.loadAsync('/maybella/reg.png')]);
+  onProgress(.6); await new Promise(q => setTimeout(q));
+  const sky = makeSky(r, sun); const pm = new THREE.PMREMGenerator(r); const env = pm.fromEquirectangular(sky).texture; scene.environment = env; scene.environmentIntensity = 1.0;
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { sky: { value: sky } }, vertexShader: 'varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); gl_Position=p.xyww; }', fragmentShader: 'varying vec3 d; uniform sampler2D sky; void main(){ vec3 n=normalize(d); n.y=max(n.y,.004); n=normalize(n); gl_FragColor=vec4(textureLod(sky,vec2(atan(n.z,n.x)/6.2831853+.5,asin(n.y)/3.14159265+.5),0.).rgb,1.); }' }));
   dome.frustumCulled = false; dome.renderOrder = -10; scene.add(dome);
 
   // ---------- boat ----------
-  const rig = new THREE.Group(), boat = new THREE.Group(); rig.add(boat); scene.add(rig); boat.add(gltf.scene); boat.position.x = -2.2;
-  const U = { invB: { value: new THREE.Matrix4() }, uT: { value: 0 }, uWind: { value: 1 }, lace: { value: null }, sunC: { value: V(1, 1, 1) } }, lamps = [];
+  const rig = new THREE.Group(), boat = new THREE.Group(); rig.add(boat); scene.add(rig); boat.add(gltf.scene);
   for (const t of [logo, reg]) { t.colorSpace = THREE.NoColorSpace; t.anisotropy = 16; t.flipY = false; t.needsUpdate = true; t.generateMipmaps = true; }
-  const seen = new Set();
+  const fabric = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), d = x.createImageData(64, 64); for (let i = 0; i < 4096; i++) { const a = i % 64, b = i >> 6, h = ((a >> 1) + (b >> 1)) % 2 ? 150 + 50 * Math.sin(a * 3.1) : 95 + 40 * Math.sin(b * 3.1); d.data.set([h, h, h, 255], i * 4); } x.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
   gltf.scene.traverse(o => {
-    if (!o.isMesh) return; let m = o.material; const n = m.name; o.castShadow = !/glass|logo|reg|dial|nav/.test(n); o.receiveShadow = true;
-    if (n === 'glass') { o.material = new THREE.MeshPhysicalMaterial({ color: '#7fc9bd', roughness: .02, transparent: true, opacity: .30, envMapIntensity: 1.7, side: THREE.DoubleSide, depthWrite: false }); o.renderOrder = 3; return; }
-    if (n === 'logo' || n === 'reg') { o.material = new THREE.MeshStandardMaterial({ color: n === 'reg' ? '#05080d' : '#081a38', roughness: .3, alphaMap: n === 'logo' ? logo : reg, transparent: true, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide, depthWrite: false }); o.material.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <alphamap_fragment>', 'diffuseColor.a*=texture2D(alphaMap,vAlphaMapUv).a; if(diffuseColor.a<.02) discard;'); }; o.renderOrder = 2; return; }
-    if (seen.has(m)) return; seen.add(m);
-    if (/canvas|vinyl|deck/.test(n)) m.side = THREE.DoubleSide;
-    if (n === 'canvas') m.color.set('#2450bd'); if (n === 'deck') m.color.set('#1f52a4'); if (n === 'canvas_in') { m.color.set('#2d52a6'); m.emissive = new THREE.Color('#25489c'); m.userData.glow = .5; }
-    if (n === 'vinyl_navy') m.color.set('#2b3763'); if (n === 'vinyl_seat') m.color.set('#414d78');
-    if (n === 'steel') { m.roughness = .13; m.color.set('#dfe2e4'); }
-    if (/nav_|screen/.test(n)) { m.emissive = new THREE.Color(n === 'nav_red' ? '#ff1a14' : n === 'nav_green' ? '#12ff6a' : '#2f7fa8'); m.userData.lamp = n === 'screen' ? .35 : 7; }
-    if (m.userData.glow || m.userData.lamp) lamps.push(m);
-    if (tier < 2 && m.clearcoat) { m.clearcoat = 0; m.roughness *= .72; }
-    detail(m, KIND[n] || 'plain', U);
+    if (!o.isMesh) return; const m = o.material, n = m.name; o.castShadow = !/glass|logo|reg/.test(n); o.receiveShadow = true; m.envMapIntensity = 1;
+    if (n === 'glass') { o.material = new THREE.MeshPhysicalMaterial({ color: '#8fd2c6', roughness: .03, transparent: true, opacity: .34, envMapIntensity: 1.5, side: THREE.DoubleSide, depthWrite: false }); o.material.name = n; o.renderOrder = 3; }
+    if (n === 'logo' || n === 'reg') { o.material = new THREE.MeshStandardMaterial({ color: '#081a38', roughness: .3, alphaMap: n === 'logo' ? logo : reg, transparent: true, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide, depthWrite: false }); o.material.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <alphamap_fragment>', 'diffuseColor.a*=texture2D(alphaMap,vAlphaMapUv).a; if(diffuseColor.a<.02) discard;'); }; o.renderOrder = 2; }
+    if (/canvas|vinyl|deck/.test(n)) { // woven / grained surface from object position, no UVs needed
+      const s0 = n === 'deck' ? 26 : n.startsWith('canvas') ? 34 : 9, amp = n === 'deck' ? .55 : n.startsWith('canvas') ? .22 : .10; m.side = THREE.DoubleSide;
+      m.onBeforeCompile = s => { s.uniforms.fab = { value: fabric }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOp=(modelMatrix*vec4(position,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOp; uniform sampler2D fab;').replace('#include <color_fragment>', `#include <color_fragment>\n float fb=texture2D(fab,vOp.xz*${s0}.).r; diffuseColor.rgb*=1.+${amp}*(fb-.5)*2.; `); }; m.customProgramCacheKey = () => 'fab' + s0 + amp;
+    }
+    if (n === 'canvas') m.color.set('#2f58b6'); if (n === 'deck') m.color.set('#24559c'); if (n === 'canvas_in') { m.color.set('#2d52a6'); m.emissive = new THREE.Color('#25489c'); m.emissiveIntensity = .34; }
+    if (tier < 2 && m.isMeshPhysicalMaterial && m.clearcoat) { m.clearcoat = 0; m.roughness *= .8; }
   });
-  const pivot = (name, at) => { const g = new THREE.Group(); g.position.set(...at); gltf.scene.add(g); boat.updateMatrixWorld(true); g.attach(gltf.scene.getObjectByName(name)); return g; };
-  boat.updateMatrixWorld(true); const wheel = pivot('wheel', [3.95, 1.2865, .80]), wAxis = V(-.866, .5, 0).normalize(), engP = pivot('engP', [-.10, .4, -.40]), engS = pivot('engS', [-.10, .4, .40]);
-  const light = new THREE.DirectionalLight('#fff', 4); light.castShadow = true; scene.add(light, light.target); const sc = light.shadow; sc.mapSize.setScalar(tier > 1 ? 2048 : 1024); Object.assign(sc.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 5, far: 60 }); sc.bias = -.0004; sc.normalBias = tier > 1 ? .018 : .03; sc.radius = 2.2;
-  const cabin = new THREE.PointLight('#ffc98a', 0, 7, 1.6); cabin.position.set(3, 1.95, 0); boat.add(cabin);
+  const light = new THREE.DirectionalLight('#ffd6a3', 4.4); light.castShadow = true; light.position.copy(sun).multiplyScalar(30).add(V(4, 0, 0)); light.target.position.set(4, 0, 0); const sc = light.shadow; sc.mapSize.setScalar(tier > 1 ? 2048 : 1024); Object.assign(sc.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 5, far: 60 }); sc.bias = -.0004; sc.normalBias = .018; sc.radius = 2.2; rig.add(light, light.target);
 
-  // ---------- sea, spray, shores ----------
-  const sea = new Ocean(r, { N: tier > 1 ? 256 : 128, sky: skyU, sun, tier }); scene.add(sea.mesh); U.lace.value = sea.lace; onProgress(.74); await pause();
-  const spray = makeSpray(tier > 1 ? 9000 : 3600); scene.add(spray);
-  const mumbai = makeMumbai(skyU, sea.u.haze), mandwa = makeMandwa(skyU, sea.u.haze, tier); scene.add(mumbai, mandwa); onProgress(.9); await pause();
+  // ---------- sea, shores ----------
+  const sea = new Ocean(r, { N: tier > 1 ? 256 : 128, sky, sun, tier }); scene.add(sea.mesh); onProgress(.78); await new Promise(q => setTimeout(q));
+  const spray = makeSpray(tier > 1 ? 5200 : 2200, sun); scene.add(spray);
+  const hz = sea.u.haze; const mumbai = makeMumbai(sky, hz), mandwa = makeMandwa(sky, hz, tier); mumbai.position.set(-2600, 0, -350); scene.add(mumbai, mandwa); onProgress(.9); await new Promise(q => setTimeout(q));
 
-  // ---------- frame buffers and film grade ----------
+  // ---------- frame buffers ----------
   let W = 1, H = 1, portrait = false; const hdr = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: tier > 1 ? 4 : 2, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), refl = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
   sea.u.refl.value = refl.texture; sea.u.shMat.value = sc.matrix;
-  const grade = pass(`precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D map; uniform float t,asp,expo,dip; uniform vec3 dipC;
+  const grade = pass(`precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D map; uniform float t,asp,expo;
     vec3 b(float l,float k){ vec2 s=k/vec2(textureSize(map,int(l))); return (textureLod(map,vUv+s*vec2(1,1),l)+textureLod(map,vUv+s*vec2(-1,1),l)+textureLod(map,vUv+s*vec2(1,-1),l)+textureLod(map,vUv+s*vec2(-1,-1),l)).rgb*.25; }
     vec3 aces(vec3 c){ c=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*c; c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.4329510)+.238081); return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.); }
     float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
     void main(){ vec3 c=texture(map,vUv).rgb; vec3 g=b(3.,.8)*.35+b(4.,.9)*.3+b(5.,1.)*.2+b(6.,1.)*.15; c+=max(g-.85,0.)*.32+g*.035;
       c=aces(c*expo); c=pow(c,vec3(1./2.2)); float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.14); c=mix(c,c*c*(3.-2.*c),.42); c+=vec3(-.006,.0,.010)*(1.-l);
-      vec2 q=(vUv-.5)*vec2(min(asp,1.6),1.); c*=1.-.17*smoothstep(.4,1.1,length(q)); c+=(h(gl_FragCoord.xy+fract(t)*91.)-.5)*.012; o=vec4(mix(c,dipC,dip),1.); }`, { map: { value: hdr.texture }, t: { value: 0 }, asp: { value: 1 }, expo: { value: 1.42 }, dip: { value: 0 }, dipC: { value: V(.03, .08, .14) } });
-  let scale = tier > 1 ? 1 : .85;
-  function resize() { // a pixel budget keeps large and very sharp screens affordable
-    const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight, budget = tier > 1 ? 2.6e6 : 1.05e6, pr = Math.min(devicePixelRatio || 1, tier > 1 ? 1.75 : 1.5, Math.sqrt(budget / (w * h))) * scale;
-    W = Math.max(2, Math.round(w * pr)); H = Math.max(2, Math.round(h * pr)); r.setSize(W, H, false); hdr.setSize(W, H); refl.setSize(W >> 1, H >> 1); portrait = h > w * 1.05; cam.aspect = W / H; sea.u.res.value.set(W, H); grade.uniforms.asp.value = W / H;
-  }
-  let now = null;
-  function setTime(k) {
-    now = k; const P = TIMES[k], L = lightSet(k); sun.copy(P.sunV); skyU.value = L.sky; scene.environment = L.env; scene.environmentIntensity = P.env; dome.material.uniforms.disc.value.copy(P.spec).multiplyScalar(k === 'dusk' ? 10 : 26);
-    light.color.set(P.light); light.intensity = P.power; light.position.copy(sun).multiplyScalar(30).add(V(1.5, 0, 0)); light.target.position.set(1.5, 0, 0); U.sunC.value.copy(P.sunC); grade.uniforms.expo.value = P.expo; LAMPS.value = P.lamps;
-    const u = sea.u; u.bodyK.value = P.body; u.sunC.value.copy(P.sunC); u.amb.value.copy(P.amb); u.specC.value.copy(P.spec); spray.material.uniforms.lit.value.copy(P.sunC).multiplyScalar(1.05).add(P.amb.clone().multiplyScalar(.45)); spray.material.uniforms.shade.value.copy(P.amb).multiplyScalar(1.35);
-    for (const m of lamps) m.emissiveIntensity = (m.userData.glow || 0) * (k === 'dusk' ? .25 : 1) + (m.userData.lamp || 0) * (P.lamps ? 1 : .12); cabin.intensity = P.lamps * 5;
-  }
+      vec2 q=(vUv-.5)*vec2(min(asp,1.6),1.); c*=1.-.17*smoothstep(.4,1.1,length(q)); c+=(h(gl_FragCoord.xy+fract(t)*91.)-.5)*.012; o=vec4(c,1.); }`, { map: { value: hdr.texture }, t: { value: 0 }, asp: { value: 1 }, expo: { value: 1.42 } });
+  let scale = tier > 1 ? 1 : .8;
+  function resize() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight, pr = Math.min(devicePixelRatio || 1, tier > 1 ? 1.75 : 1.25) * scale; W = Math.max(2, Math.round(w * pr)); H = Math.max(2, Math.round(h * pr)); r.setSize(W, H, false); hdr.setSize(W, H); refl.setSize(W >> 1, H >> 1); portrait = h > w * 1.05; cam.aspect = W / H; sea.u.res.value.set(W, H); grade.uniforms.asp.value = W / H; }
 
-  // ---------- state ----------
-  const S = { thr: calm ? 0 : .8, steer: 0, wheel: 0, spd: calm ? 0 : 12, yaw: 0, om: 0, lagYaw: 0, bend: 0, pitch: 0, acc: 0, view: 'hero', film: false, filmT: 0, filmI: 0, drift: 1, sx: 0, sy: 0, sxT: 0, syT: 0, idle: 0, sea: 1 };
-  const copyView = v => ({ ...v, at: v.at && [...v.at], seat: v.seat && [...v.seat] }); let C = copyView(VIEWS.hero), goal = null, from = null, blend = 1, blendT = 1.8, T = 0;
-  const pose = { p: V(), l: V(), f: 40 }, prev = { p: V(), l: V(), f: 40 }, a = V(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Up = V(0, 1, 0), E = new THREE.Euler(), hide = [sea.mesh, spray, mumbai, mandwa, dome];
-  const h = (x, z) => sea.height(x + sea.u.off.value.x, z + sea.u.off.value.y), loc = (x, z, yaw, o) => (o.x = x * Math.cos(yaw) + z * Math.sin(yaw), o.z = -x * Math.sin(yaw) + z * Math.cos(yaw), o);
-
-  function poseOf(c, out) { // where a view puts the camera, in the world
-    if (c.seat) { a.set(...c.seat).applyMatrix4(M); out.p.copy(a); const cp = Math.cos(c.pitch); a.set(c.seat[0] + Math.cos(c.yaw) * cp * 6, c.seat[1] + Math.sin(c.pitch) * 6, c.seat[2] + Math.sin(c.yaw) * cp * 6).applyMatrix4(M); out.l.copy(a); out.f = c.fov + (portrait ? 14 : 0); out.on = 1; return out; }
-    const far = portrait ? clamp(.92 / cam.aspect, 1, 2.05) : clamp(1.5 / cam.aspect, 1, 1.4), D = c.dist * far * (1 + .05 * S.spd / 12), ce = Math.cos(c.el), yaw = S.lagYaw;
-    loc(c.at[0] - 0, c.at[2], S.yaw, out.l); out.l.y = c.at[1] + rig.position.y * .5; loc(Math.cos(c.az) * ce * D, Math.sin(c.az) * ce * D, yaw, a); out.p.set(out.l.x + a.x, out.l.y + Math.sin(c.el) * D, out.l.z + a.z); const k = calm ? 0 : 1;
-    out.p.x += .07 * Math.sin(T * .53) * k; out.p.y += (.06 * Math.sin(T * .71 + 1)) * k; out.p.z += .07 * Math.sin(T * .43 + 2) * k; out.p.y = Math.max(out.p.y, h(out.p.x, out.p.z) + .42); out.f = c.fov + (portrait ? 6 : 0) + 3 * S.spd / 15; out.on = 0; return out;
+  // ---------- one frame ----------
+  const pose = { y: 0, p: 0, r: 0 }, tmp = V(0, 0, 0), look = V(0, 0, 0), a = V(0, 0, 0), M = new THREE.Matrix4(), hide = [sea.mesh, spray, mumbai, mandwa, dome]; let T = 0, shadowDone = false, spd = 12.5;
+  function advance(dt, p) { spd = speedAt(p); T += dt; sea.update(dt, spd); }
+  function draw(p) {
+    const k = clamp(spd / 12.5), ox = sea.u.off.value.x, h = (x, z) => sea.height(x + ox, z); // the hull averages the sea under it
+    const hs = [h(-.5, 0), h(2.5, 1.1), h(2.5, -1.1), h(5.5, 0), h(8, 0)], y = (hs[0] + hs[1] + hs[2] + hs[3]) / 4, pi = Math.atan2(hs[3] * .6 + hs[4] * .4 - hs[0], 7.4), ro = Math.atan2(hs[1] - hs[2], 2.2);
+    pose.y = y * .75 + .10 * k; pose.p = pi * .62 + .058 * k * k + .006 * Math.sin(T * 1.7) * k; pose.r = ro * .55 + .010 * Math.sin(T * .9);
+    boat.position.set(0, 0, 0); rig.position.set(2.2, pose.y, 0); rig.rotation.set(pose.r, 0, pose.p, 'ZXY'); boat.position.x = -2.2; light.position.copy(sun).multiplyScalar(30).add(V(2, 0, 0)); light.target.position.set(2, 0, 0); rig.updateMatrixWorld(true); M.copy(boat.matrixWorld); sea.u.inv.value.copy(M).invert();
+    const c = paths[portrait ? 'tall' : 'wide'](p), on = c[9]; tmp.set(c[0], c[1], c[2]); look.set(c[3], c[4], c[5]);
+    if (on > 0) { a.copy(tmp).applyMatrix4(M); tmp.lerp(a, on); a.copy(look).applyMatrix4(M); look.lerp(a, on); }
+    const dr = 1 - on * .8; tmp.x += (.10 * Math.sin(T * .53) + .04 * Math.sin(T * 1.31)) * dr; tmp.y += (.07 * Math.sin(T * .71 + 1)) * dr; tmp.z += .09 * Math.sin(T * .43 + 2) * dr;
+    if (on < .5) tmp.y = Math.max(tmp.y, h(tmp.x, tmp.z) + .55);
+    cam.position.copy(tmp); cam.up.set(.006 * Math.sin(T * .6), 1, 0); cam.lookAt(look); cam.fov = c[6]; cam.clearViewOffset(); cam.setViewOffset(W, H, -c[7] * W, -c[8] * H, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    const d = shoreAt(p); mandwa.position.set(d, 0, 0); mandwa.visible = d < 3100; mumbai.visible = p < .5;
+    spray.visible = k > .12; const su = spray.material.uniforms; su.t.value = T; su.spd.value = spd; su.px.value = H / (2 * Math.tan(cam.fov * Math.PI / 360)); su.M.value.copy(M);
+    if (!shadowDone) { r.shadowMap.needsUpdate = true; hide.forEach(o => o.userData.v = o.visible); hide.forEach(o => o.visible = false); r.setRenderTarget(hdr); r.clear(); r.render(scene, cam); hide.forEach(o => o.visible = o.userData.v); shadowDone = true; sea.u.shMap.value = sc.map.texture; }
+    sc.camera.updateMatrixWorld(); light.updateMatrixWorld(true); sc.updateMatrices(light);
+    // mirrored boat for the water to reflect
+    const near = tmp.length() < 60 && on < .95; sea.u.reflOn.value = near ? 1 : 0;
+    if (near) { const vis = hide.map(o => o.visible); hide.forEach(o => o.visible = false); scene.scale.y = -1; scene.updateMatrixWorld(true); const si = sc.intensity; sc.intensity = 0; const ei = scene.environment; r.setRenderTarget(refl); r.setClearColor(0, 0); r.clear(); r.clippingPlanes = [new THREE.Plane(V(0, -1, 0), .05)]; r.render(scene, cam); r.clippingPlanes = []; scene.scale.y = 1; scene.updateMatrixWorld(true); sc.intensity = si; hide.forEach((o, i) => o.visible = vis[i]); }
+    r.setRenderTarget(hdr); r.setClearColor(0, 1); r.clear(); r.render(scene, cam); grade.uniforms.t.value = T; blit(r, grade, null);
   }
-  function advance(dt) {
-    T += dt; S.idle += dt; const v0 = S.spd, tgt = S.thr * 15.2; S.spd = damp(S.spd, tgt, tgt > S.spd ? .55 : .42, dt); S.acc = damp(S.acc, (S.spd - v0) / Math.max(dt, .001), 3, dt);
-    S.wheel = damp(S.wheel, S.steer, 3.2, dt); const om = -S.wheel * .34 * ss(.3, 5, S.spd) * (1 - .22 * S.spd / 15); S.om = damp(S.om, om, 2, dt); const d = S.om * dt; S.yaw += d; S.lagYaw = damp(S.lagYaw, S.yaw, 1.7, dt); S.bend = damp(S.bend, S.om / Math.max(S.spd, 3), .9, dt);
-    sea.amp = damp(sea.amp, S.sea, .8, dt); sea.bend = S.bend; sea.u.F.value.set(Math.cos(S.yaw), -Math.sin(S.yaw)); sea.update(dt, S.spd, d);
-    if (S.film) { S.filmT += dt; if (S.filmT > FILM[S.filmI][0]) { S.filmT = 0; S.filmI = (S.filmI + 1) % FILM.length; } const [len, A, B] = FILM[S.filmI], t = S.filmT / len, e = t * .7 + .3 * t * t * (3 - 2 * t); C = { fov: mix(A.fov, B.fov, e) }; for (const k of ['az', 'el', 'dist', 'yaw', 'pitch']) if (k in A) C[k] = mix(A[k], B[k], e); for (const k of ['at', 'seat']) if (A[k]) C[k] = A[k].map((x, i) => mix(x, B[k][i], e)); }
-    else if (goal) { for (const k of ['az', 'el', 'dist', 'yaw', 'pitch', 'fov']) if (k in goal) C[k] = damp(C[k], goal[k], 7, dt); }
-    if (!S.film && !calm && !C.seat && goal && S.drift && S.idle > 1.5) goal.az += dt * (S.view === 'hero' ? .022 * Math.sin(T * .16) : .035 * ss(1.5, 5, S.idle));
-    if (blend < 1) blend = Math.min(1, blend + dt / blendT); S.sx = damp(S.sx, S.sxT, 3, dt); S.sy = damp(S.sy, S.syT, 3, dt);
-  }
-  let stats = null, frame = 0, shadowFor = '';
-  function draw() {
-    const k = clamp(S.spd / 12.5), cy = Math.cos(S.yaw), sy = Math.sin(S.yaw), hl = (x, z) => h(x * cy + z * sy, -x * sy + z * cy);
-    const hs = [hl(-.5, 0), hl(2.5, 1.1), hl(2.5, -1.1), hl(5.5, 0), hl(8, 0)], y = (hs[0] + hs[1] + hs[2] + hs[3]) / 4, pi = Math.atan2(hs[3] * .6 + hs[4] * .4 - hs[0], 7.4), ro = Math.atan2(hs[2] - hs[1], 2.2), hump = Math.exp(-(((S.spd - 7) / 2.6) ** 2));
-    S.pitch = pi * .62 + .045 * k * k + .045 * hump + clamp(S.acc, -3, 3) * .008 + .006 * Math.sin(T * 1.7) * k; const bank = -S.om * .62 * k;
-    rig.position.set(2.2 * cy, y * .75 + .10 * k, -2.2 * sy); rig.quaternion.setFromEuler(E.set(ro * .55 + .010 * Math.sin(T * .9) - bank * -1, 0, S.pitch, 'ZXY')).premultiply(Q.setFromAxisAngle(Up, S.yaw)); wheel.quaternion.setFromAxisAngle(wAxis, -S.wheel * 2.4); engP.rotation.y = engS.rotation.y = S.wheel * .42;
-    rig.updateMatrixWorld(true); M.copy(boat.matrixWorld); sea.u.inv.value.copy(M).invert(); U.invB.value.copy(sea.u.inv.value); U.uT.value = T; U.uWind.value = .25 + S.spd / 13;
-    // camera: blend from the last view, swinging out over the stern quarter when stepping on or off the boat
-    poseOf(C, pose); let on = pose.on; if (blend < 1 && from) { poseOf(from, prev); const e = blend * blend * blend * (blend * (6 * blend - 15) + 10), cross = prev.on !== pose.on; if (cross) { loc(-3.2, 2.4, S.yaw, a); a.y = 3.5; prev.p.multiplyScalar((1 - e) ** 2).addScaledVector(a, 2 * e * (1 - e)).addScaledVector(pose.p, e * e); pose.p.copy(prev.p); } else pose.p.lerpVectors(prev.p, pose.p, e); pose.l.lerpVectors(prev.l, pose.l, e); pose.f = mix(prev.f, pose.f, e); on = mix(prev.on, pose.on, e); }
-    const sh = calm ? 0 : k * k * .004; cam.position.copy(pose.p); cam.up.set(0, 1, 0); if (on > .5) cam.up.applyQuaternion(rig.quaternion).lerp(Up, .45); cam.lookAt(pose.l); cam.rotateX(sh * Math.sin(T * 9.1) * Math.sin(T * 2.3)); cam.rotateZ(sh * .8 * Math.sin(T * 7.3 + 1)); cam.fov = pose.f; cam.clearViewOffset(); cam.setViewOffset(W, H, -S.sx * W, -S.sy * H, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-    const ox = sea.u.off.value.x, oz = sea.u.off.value.y; mandwa.position.set(560 - 330 * Math.tanh(ox / 3500), 0, 40 - 260 * Math.tanh(oz / 3500)); mumbai.position.set(-1750 - 500 * Math.tanh(ox / 5000), 0, -350 - 260 * Math.tanh(oz / 5000));
-    spray.visible = k > .12; const su = spray.material.uniforms; su.t.value = T; su.spd.value = S.spd; su.turn.value = S.om; su.F.value.copy(sea.u.F.value); su.px.value = H / (2 * Math.tan(cam.fov * Math.PI / 360)); su.M.value.copy(M);
-    light.updateMatrixWorld(true); light.target.updateMatrixWorld(true);
-    if (!sc.map || shadowFor !== now) { r.shadowMap.needsUpdate = true; const vis = hide.map(o => o.visible); hide.forEach(o => o.visible = false); r.setRenderTarget(hdr); r.clear(); r.render(scene, cam); hide.forEach((o, i) => o.visible = vis[i]); sea.u.shMap.value = sc.map.texture; shadowFor = now; }
-    // the boat mirrored in the water
-    const near = pose.p.length() < 60 && on < .95; sea.u.reflOn.value = near ? 1 : 0;
-    if (near && (tier > 1 || frame % 2 === 0 || frame < 3)) { const vis = hide.map(o => o.visible); hide.forEach(o => o.visible = false); scene.scale.y = -1; scene.updateMatrixWorld(true); const si = sc.intensity; sc.intensity = 0; r.setRenderTarget(refl); r.setClearColor(0, 0); r.clear(); r.clippingPlanes = [new THREE.Plane(V(0, -1, 0), .05)]; r.render(scene, cam); r.clippingPlanes = []; scene.scale.y = 1; scene.updateMatrixWorld(true); sc.intensity = si; hide.forEach((o, i) => o.visible = vis[i]); }
-    r.info.reset(); r.shadowMap.needsUpdate = true; r.setRenderTarget(hdr); r.setClearColor(0, 1); r.clear(); r.render(scene, cam); stats = { ...r.info.render }; grade.uniforms.t.value = T; blit(r, grade, null); frame++;
-  }
-  // ---------- what the page can ask for ----------
-  function setView(k, cut) {
-    if (k === 'film') { S.film = true; S.filmT = 0; S.filmI = 0; S.view = k; blend = 1; return; }
-    from = copyView(C); const v = copyView(VIEWS[k]); if (!v.seat && !from.seat) { while (from.az - v.az > Math.PI) from.az -= 2 * Math.PI; while (from.az - v.az < -Math.PI) from.az += 2 * Math.PI; C = from; from = null; goal = v; blend = 1; C.at = C.at.map((x, i) => x); tweenAt(v.at); } else { C = v; goal = copyView(v); blend = 0; blendT = from.seat && v.seat ? 1.3 : 2.4; }
-    S.film = false; S.view = k; S.idle = 0; if (cut || calm) { C = copyView(VIEWS[k]); goal = copyView(C); blend = 1; }
-  }
-  let atGoal = null; const tweenAt = v => { atGoal = v; };
-  const adv0 = advance; const step = dt => { adv0(dt); if (atGoal && C.at) C.at = C.at.map((x, i) => damp(x, atGoal[i], 5, dt)); };
-  function look(dx, dy) { // drag, in fractions of the screen height
-    if (S.film) { S.film = false; S.view = 'around'; if (C.seat) return setView('around'); goal = copyView(C); atGoal = null; } goal ||= copyView(C); S.idle = 0;
-    if (goal.seat) { goal.yaw -= dx * 1.5; goal.pitch = clamp(goal.pitch + dy * 1.2, -.95, .55); } else { goal.az += dx * 2.6; goal.el = clamp(goal.el + dy * 1.9, .02, 1.35); }
-  }
-  function zoom(f) { goal ||= copyView(C); S.idle = 0; if (goal.seat) goal.fov = clamp(goal.fov * f, 34, 80); else goal.dist = clamp(goal.dist * f, 8, 46); }
-  goal = copyView(C); setTime(time); resize(); S.sx = S.sxT; for (let i = 0; i < 100; i++) sea.stepFoam(.085, S.spd); step(.016); draw(); onProgress(1);
-  return { S, advance: step, draw, resize, setView, setTime, look, zoom, frameText(x, y, cut) { S.sxT = x; S.syT = y; if (cut) { S.sx = x; S.sy = y; } }, dip(v) { grade.uniforms.dip.value = v; }, setScale(s) { scale = s; resize(); }, get scale() { return scale; }, get size() { return [W, H]; }, get portrait() { return portrait; }, sky: () => skyU.value, view: () => C, time: () => T, info: () => stats, renderer: r,
-    tier, settle(dt) { // finish camera moves while the water is paused
-      if (goal && !S.film) for (const k of ['az', 'el', 'dist', 'yaw', 'pitch', 'fov']) if (k in goal) C[k] = damp(C[k], goal[k], 7, dt); if (atGoal && C.at) C.at = C.at.map((x, i) => damp(x, atGoal[i], 5, dt)); S.sx = damp(S.sx, S.sxT, 3, dt); S.sy = damp(S.sy, S.syT, 3, dt); if (blend < 1) blend = Math.min(1, blend + dt / blendT); }, run(n, dt = .06) { for (let i = 0; i < n; i++) { const u = sea.u.off.value, d = S.om * dt; sea.t += dt; S.yaw += d; S.lagYaw += d; sea.u.F.value.set(Math.cos(S.yaw), -Math.sin(S.yaw)); u.addScaledVector(sea.u.F.value, S.spd * dt); sea.stepFoam(dt, S.spd, d); } }, jump(o) { Object.assign(S, o); if (o.view) setView(o.view, true); if (o.steer !== undefined) { S.wheel = o.steer; S.om = -o.steer * .34 * ss(.3, 5, S.spd) * (1 - .22 * S.spd / 15); S.bend = S.om / Math.max(S.spd, 3); } sea.amp = S.sea; } };
+  resize(); for (let i = 0; i < warm; i++) sea.stepFoam(.085, 12.5); advance(.016, 0); draw(0); onProgress(1);
+  return { advance, draw, resize, renderer: r, get size() { return [W, H]; }, setScale(s) { scale = s; resize(); }, get scale() { return scale; }, warm(n, p) { for (let i = 0; i < n; i++) { sea.t += .08; sea.u.off.value.x += speedAt(p) * .08; sea.stepFoam(.08, speedAt(p)); } T += n * .08; }, cam, sea, info: () => r.info.render };
 }
