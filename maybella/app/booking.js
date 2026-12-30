@@ -2,14 +2,14 @@
 export const RULES = {
   maxGuests: 12, maxPets: 4, maxLuggage: 20,
   crossing: 30,                                   // minutes
-  open: 8 * 60 + 30, close: 18 * 60 + 30, step: 30, // first departure, last departure, interval, in minutes
+  open: 8 * 60 + 30, close: 18 * 60 + 30, step: 5, // first departure, last departure, steps of the time scroller, in minutes
   notice: 60,                                     // earliest departure offered today, in minutes from now
   horizon: 90,                                    // days ahead
-  fare: { one: 12000, return: 18000 },            // rupees, whole boat
+  fare: { one: 12000, return: 18000 },            // rupees, whole boat; return means back on the same day
 };
 export const PORTS = { MUM: 'Mumbai', MAN: 'Mandwa' };
 export const other = p => (p === 'MUM' ? 'MAN' : 'MUM');
-export function times(from = 0) { const out = []; for (let t = RULES.open; t <= RULES.close; t += RULES.step) if (t >= from) out.push(t); return out; } // departures at or after `from`, in minutes
+export const earliest = (from = 0) => { const t = Math.max(RULES.open, Math.ceil(from / RULES.step) * RULES.step); return t <= RULES.close ? t : null; }; // first departure at or after `from`, in minutes, or null
 export const guestsError = (adults, children) => adults < 1 ? 'At least one adult is needed.' : adults + children > RULES.maxGuests ? `Maybella carries up to ${RULES.maxGuests} guests.` : '';
 export const addDays = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
 export const indiaNow = (ms = Date.now()) => { const s = new Date(ms + 330 * 60000).toISOString(); return { date: s.slice(0, 10), min: +s.slice(11, 13) * 60 + +s.slice(14, 16) }; };
