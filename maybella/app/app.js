@@ -1,10 +1,10 @@
 import './form.js';
 const $ = s => document.querySelector(s), clamp = x => Math.min(1, Math.max(0, x));
-const stage = $('#stage'), story = $('#story'), book = $('#book'), head = $('header'), shots = [...document.querySelectorAll('.shot')], hint = $('#hint'), load = $('#load');
+const stage = $('#stage'), story = $('#story'), book = $('#book'), head = $('header'), shots = [...document.querySelectorAll('.shot')], hint = $('#hint'), load = $('#load'), panel = $('.panel');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // ---------- scroll: progress runs 0 to 1 across the story, then the booking panel slides over the last shot ----------
-const target = () => clamp(scrollY / (story.offsetHeight - innerHeight * .55));
+const target = () => clamp(scrollY / (story.offsetHeight - stage.offsetHeight * .55)); // the stage keeps its height when a phone's address bar slides away
 let prog = target(), film = null, still = 1;
 function words(p) {
   const top = book.getBoundingClientRect().top, gone = clamp(top / innerHeight * 3 - 1.2);
@@ -28,11 +28,21 @@ async function begin() {
   try { const { start } = await import('./main.js'), canvas = $('#sea'); film = await start({ canvas, tier, onProgress: p => load.style.setProperty('--p', p * 100 + '%') }); canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); fallback('graphics context lost'); }); film.draw(prog); stage.classList.add('on'); load.hidden = true; addEventListener('resize', () => film?.resize()); }
   catch (e) { fallback(e.message); }
 }
-let last = 0, acc = 0, n = 0, good = 0;
+// Changing the picture size clears the canvas, so it only ever happens just before a draw. One step down at a time, and
+// back up for good if the phone simply caps itself at 30 frames a second, as it does in low power mode.
+let last = 0, acc = 0, n = 0, before = null, settled = false, motion = 1, held = false;
+function tune(raw) {
+  if (settled || raw > 400) return; if (++n <= 12) return; acc += raw; if (n < 60) return; const ms = acc / 48; acc = n = 0;
+  if (before && before.ms > 32 && before.ms < 35 && ms > 32 && ms < 35) { film.setScale(before.scale); settled = true; return; }
+  if (ms > 23 && film.scale > film.floor) { before = { ms, scale: film.scale }; film.setScale(Math.max(film.floor, film.scale * .86)); } else before = null;
+}
+const wake = () => { held = false; }; document.addEventListener('visibilitychange', wake); addEventListener('pageshow', wake); addEventListener('resize', wake);
 function tick(t) {
-  requestAnimationFrame(tick); const dt = Math.min(.05, (t - last) / 1000 || .016), raw = t - last; last = t; const to = target(); prog += (to - prog) * (calm ? 1 : 1 - Math.exp(-Math.min(.4, raw / 1000) * 5.5)); if (Math.abs(to - prog) < 1e-5) prog = to; words(prog);
-  if (!film) return stills(prog); if (document.hidden || book.getBoundingClientRect().bottom < 0) return;
-  film.advance(dt, prog); film.draw(prog);
-  if (raw < 400) { acc += raw; n++; } if (n === 40) { const ms = acc / n; acc = n = 0; if (ms > 31 && film.scale > .5) { film.setScale(film.scale * .88); good = 0; } else if (ms < 17.5 && film.scale < .8 && ++good > 5) { film.setScale(film.scale * 1.08); good = 0; } } // keep it smooth
+  requestAnimationFrame(tick); const raw = t - last, dt = Math.min(.05, raw / 1000 || .016); last = t; const to = target(); prog += (to - prog) * (calm ? 1 : 1 - Math.exp(-Math.min(.4, raw / 1000) * 5.5)); if (Math.abs(to - prog) < 1e-4) prog = to; words(prog);
+  if (!film) return stills(prog); const box = book.getBoundingClientRect(); if (document.hidden || box.bottom < 0) return;
+  // where the form fills the screen (phones), the sea glides to rest behind it and the last frame stays up
+  const covered = box.top < innerHeight * .3 && panel.offsetWidth > innerWidth * .8; motion += ((covered ? 0 : 1) - motion) * (1 - Math.exp(-dt * 2.6)); if (covered && motion < .01) motion = 0; if (!covered) held = false;
+  if (held && prog === to) return; if (box.top > innerHeight) tune(raw); else acc = n = 0;
+  film.advance(dt * motion, prog); film.draw(prog); held = covered && !motion && prog === to;
 }
 begin(); requestAnimationFrame(tick);
