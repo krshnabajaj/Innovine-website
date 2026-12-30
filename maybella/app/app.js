@@ -33,6 +33,6 @@ function tick(t) {
   requestAnimationFrame(tick); const dt = Math.min(.05, (t - last) / 1000 || .016), raw = t - last; last = t; const to = target(); prog += (to - prog) * (calm ? 1 : 1 - Math.exp(-Math.min(.4, raw / 1000) * 5.5)); if (Math.abs(to - prog) < 1e-5) prog = to; words(prog);
   if (!film) return stills(prog); if (document.hidden || book.getBoundingClientRect().bottom < 0) return;
   film.advance(dt, prog); film.draw(prog);
-  if (raw < 400) { acc += raw; n++; } if (n === 40) { const ms = acc / n; acc = n = 0; if (ms > 27 && film.scale > .45) { film.setScale(film.scale * .84); good = 0; } else if (ms < 17.5 && film.scale < .8 && ++good > 5) { film.setScale(film.scale * 1.08); good = 0; } } // keep it smooth
+  if (raw < 400) { acc += raw; n++; } if (n === 40) { const ms = acc / n; acc = n = 0; if (ms > 31 && film.scale > .5) { film.setScale(film.scale * .88); good = 0; } else if (ms < 17.5 && film.scale < .8 && ++good > 5) { film.setScale(film.scale * 1.08); good = 0; } } // keep it smooth
 }
 begin(); requestAnimationFrame(tick);
