@@ -5,11 +5,3 @@ http://navigate.innovinetechnologies.com/   /navigate.html  200!
 # Mumbai Live 2027 WhatsApp team dashboard (served from Railway)
 /mumbailive2027     https://dashboard-production-90bbf9aa.up.railway.app/mumbailive2027/        200!
 /mumbailive2027/*   https://dashboard-production-90bbf9aa.up.railway.app/mumbailive2027/:splat  200!
-
-# Server code and project files are not pages
-/netlify/*          /index.html  404!
-/tests/*            /index.html  404!
-/node_modules/*     /index.html  404!
-/package.json       /index.html  404!
-/package-lock.json  /index.html  404!
-/MAYBELLA.md        /index.html  404!
