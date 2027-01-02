@@ -29,7 +29,7 @@ export function letters(q, png) {
   const mail = (title, note, foot) => ({ html: page(q, title, note, foot, png), text: [title, note, '', ...q.rows.map(([k, v]) => `${k}: ${v}`), `Fare for the whole boat: ${q.fare}`, '', foot].join('\n'), attachments });
   return [
     { to: q.to, replyTo: OFFICE, subject: `Your Maybella booking request: ${q.subject}`, ...mail(title, note, 'To change anything, reply to this email.') },
-    { to: OFFICE, replyTo: q.to, subject: `Maybella booking request: ${q.subject}`, ...mail('New booking request.', `Call ${q.mobile} or reply to this email to reach the guest.`, 'Save the image to keep the card. The same card goes to the guest.') },
+    { to: OFFICE, replyTo: q.to, subject: `Maybella booking request: ${q.subject}`, ...mail('New booking request.', `Call ${q.mobile} or reply to this email to reach the guest.`, 'Save the image to keep the card.') },
   ];
 }
 
@@ -55,7 +55,8 @@ export default {
     const q = compose(d); if (!q) return console.warn('Maybella emails skipped: not a genuine request');
     const png = await drawCard(q).catch(e => { console.error('Maybella card not drawn, details sent as text:', e.message); return null; });
     const mail = nodemailer.createTransport({ host, port: +port, secure: port === '465', requireTLS: true, auth: { user, pass }, connectionTimeout: 8000, socketTimeout: 12000 });
-    const sent = await Promise.allSettled(letters(q, png).map(m => mail.sendMail({ from: { name: 'Maybella', address: from }, ...m })));
-    sent.forEach((r, i) => console.log(`Maybella email to the ${i ? 'office' : 'guest'}:`, r.status === 'fulfilled' ? 'sent' : `failed, ${r.reason.code || r.reason.message}`));
+    const post = letters(q, png).filter(m => m.to === OFFICE || !/@resend\.dev$/i.test(from)); // Resend's shared address may only write to the account's own mailbox
+    const sent = await Promise.allSettled(post.map(m => mail.sendMail({ from: { name: 'Maybella', address: from }, ...m })));
+    sent.forEach((r, i) => console.log(`Maybella email to the ${post[i].to === OFFICE ? 'office' : 'guest'}:`, r.status === 'fulfilled' ? 'sent' : `failed, ${r.reason.code || r.reason.message}`));
   },
 };
